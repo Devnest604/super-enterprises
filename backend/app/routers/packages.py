@@ -62,11 +62,6 @@ async def list_packages(
     return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
-@router.get("/featured")
-async def featured_packages(limit: int = Query(6, ge=1, le=24)):
-    return await Package.find({"status": "active", "featured": True}).limit(limit).to_list()
-
-
 @router.get("/destinations")
 async def destinations():
     """Distinct destinations per category, for filter dropdowns."""

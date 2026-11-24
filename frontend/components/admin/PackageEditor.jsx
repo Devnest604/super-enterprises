@@ -9,16 +9,17 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { refreshPackagePages } from "@/app/admin/actions";
 import { Field, inputClass } from "@/components/forms/fields";
 import Button from "@/components/ui/Button";
+import { MEALS, SERVICES, TRAVEL_FACTS, TRAVEL_LISTS } from "@/components/package/meta";
 import { api } from "@/lib/api";
 
 import { Panel } from "./ui";
 
 // Backend PackageIn (backend/app/schemas/admin.py) is the source of truth for validation.
-const LINE_LISTS = ["images", "highlights", "inclusions", "exclusions", "know_before_you_go"];
+const LINE_LISTS = ["images", "highlights", "inclusions", "exclusions", "know_before_you_go", "terms"];
 const COMMA_LISTS = ["cities", "travel_styles"];
 const IMAGE_HOSTS = ["images.unsplash.com", "res.cloudinary.com"]; // = next.config.mjs remotePatterns
 
-export const slugify = (s) =>
+const slugify = (s) =>
   s
     .toLowerCase()
     .normalize("NFKD")
@@ -48,6 +49,15 @@ const EMPTY = {
   know_before_you_go: [],
   faqs: [],
   max_group_size: null,
+  min_travellers: null,
+  stays: [],
+  services: [],
+  hotels: [],
+  price_options: [],
+  cancellation_policy: [],
+  payment_policy: [],
+  terms: [],
+  travel_info: {},
   featured: false,
   status: "draft",
 };
@@ -59,8 +69,22 @@ function toForm(pkg) {
   for (const k of COMMA_LISTS) v[k] = (v[k] ?? []).join(", ");
   v.original_price = v.original_price ?? "";
   v.max_group_size = v.max_group_size ?? "";
+  v.min_travellers = v.min_travellers ?? "";
+  v.itinerary = (v.itinerary ?? []).map((d) => ({
+    city: "",
+    stay: "",
+    meals: [],
+    ...d,
+    activities: (d.activities ?? []).join("\n"),
+  }));
+  v.hotels = (v.hotels ?? []).map((h) => ({ ...h, stars: h.stars ?? "", nights: h.nights ?? "" }));
+  const info = { ...(v.travel_info ?? {}) };
+  for (const { key } of TRAVEL_LISTS) info[key] = (info[key] ?? []).join("\n");
+  v.travel_info = info;
   return v;
 }
+
+const lines = (t) => (t ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
 
 const num = (x) => (x === "" || x === null || x === undefined || Number.isNaN(Number(x)) ? null : Number(x));
 
@@ -74,8 +98,23 @@ function toApi(v) {
   body.price = num(v.price);
   body.original_price = num(v.original_price);
   body.max_group_size = num(v.max_group_size);
-  body.itinerary = v.itinerary.map((d, i) => ({ ...d, day: i + 1 }));
+  body.min_travellers = num(v.min_travellers);
+  body.itinerary = v.itinerary.map((d, i) => ({ ...d, day: i + 1, meals: d.meals || [], activities: lines(d.activities) }));
   body.faqs = v.faqs.filter((f) => f.question.trim() || f.answer.trim());
+  body.stays = v.stays.filter((x) => x.city.trim()).map((x) => ({ city: x.city.trim(), nights: num(x.nights) ?? 0 }));
+  body.services = v.services || [];
+  body.hotels = v.hotels
+    .filter((h) => h.city.trim() && h.name.trim())
+    .map((h) => ({ ...h, stars: num(h.stars), nights: num(h.nights) }));
+  body.price_options = v.price_options
+    .filter((o) => o.label.trim())
+    .map((o) => ({ label: o.label.trim(), price: num(o.price) ?? 0 }));
+  body.cancellation_policy = v.cancellation_policy.filter((r) => r.when.trim() && r.charge.trim());
+  body.payment_policy = v.payment_policy.filter((r) => r.when.trim() && r.charge.trim());
+  const info = {};
+  for (const { key } of TRAVEL_FACTS) info[key] = (v.travel_info?.[key] ?? "").trim();
+  for (const { key } of TRAVEL_LISTS) info[key] = lines(v.travel_info?.[key]);
+  body.travel_info = info;
   return body;
 }
 
@@ -94,6 +133,11 @@ export default function PackageEditor({ pkg }) {
   } = useForm({ defaultValues: toForm(pkg ?? EMPTY) });
   const days = useFieldArray({ control, name: "itinerary" });
   const faqs = useFieldArray({ control, name: "faqs" });
+  const stays = useFieldArray({ control, name: "stays" });
+  const hotels = useFieldArray({ control, name: "hotels" });
+  const prices = useFieldArray({ control, name: "price_options" });
+  const cancellation = useFieldArray({ control, name: "cancellation_policy" });
+  const payment = useFieldArray({ control, name: "payment_policy" });
   const images = useWatch({ control, name: "images" });
   const slug = useWatch({ control, name: "slug" });
 
@@ -152,6 +196,7 @@ export default function PackageEditor({ pkg }) {
           <Field label="Category">
             <select className={inputClass} {...register("category")}>
               <option value="india">India</option>
+              <option value="international">International</option>
               <option value="umrah-hajj">Umrah &amp; Hajj</option>
             </select>
           </Field>
@@ -165,7 +210,7 @@ export default function PackageEditor({ pkg }) {
             <input className={inputClass} placeholder="Family, Nature, Honeymoon" {...register("travel_styles")} />
           </Field>
         </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid gap-5 sm:grid-cols-3 lg:grid-cols-6">
           <Field label="Days" error={errors.duration_days?.message}>
             <input type="number" min={1} className={inputClass} {...register("duration_days", req("Days"))} />
           </Field>
@@ -181,10 +226,75 @@ export default function PackageEditor({ pkg }) {
           <Field label="Max travellers">
             <input type="number" min={1} className={inputClass} placeholder="no limit" {...register("max_group_size")} />
           </Field>
+          <Field label="Min travellers">
+            <input type="number" min={1} className={inputClass} placeholder="any" {...register("min_travellers")} />
+          </Field>
         </div>
         <Field label="Summary (shown on cards and at the top of the page)" className="mt-5">
           <textarea rows={3} maxLength={1000} className={inputClass} {...register("summary")} />
         </Field>
+      </Panel>
+
+      <Panel
+        title="Route and what's included"
+        action={
+          <Button type="button" size="sm" variant="outline" onClick={() => stays.append({ city: "", nights: 1 })}>
+            <Plus size={14} /> Add city
+          </Button>
+        }
+      >
+        <p className="-mt-2 mb-4 text-sm text-ink-muted">
+          The route shows at the top of the page, e.g. Bangkok (2N) → Phuket (3N). Add the cities in travel order.
+        </p>
+        {stays.fields.length === 0 && <p className="text-sm text-ink-muted">No route yet.</p>}
+        <ol className="space-y-3">
+          {stays.fields.map((f, i) => (
+            <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-sand/40 p-3">
+              <input className={`${inputClass} !mt-0 min-w-0 flex-1`} placeholder="City" aria-label={`Route stop ${i + 1} city`} {...register(`stays.${i}.city`)} />
+              <label className="flex items-center gap-2 text-sm">
+                <input type="number" min={0} className={`${inputClass} !mt-0 w-20`} aria-label={`Route stop ${i + 1} nights`} {...register(`stays.${i}.nights`)} />
+                nights
+              </label>
+              <RowTools index={i} count={stays.fields.length} onMove={stays.move} onRemove={stays.remove} label={`stop ${i + 1}`} />
+            </li>
+          ))}
+        </ol>
+        <fieldset className="mt-6">
+          <legend className="text-sm font-medium">The price includes</legend>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            {SERVICES.map(({ key, label, icon: I }) => (
+              <label key={key} className="cursor-pointer">
+                <input type="checkbox" value={key} className="peer sr-only" {...register("services")} />
+                <span className="inline-flex items-center gap-2 rounded-full border border-espresso/15 px-4 py-2 text-sm transition peer-checked:border-olive peer-checked:bg-olive peer-checked:text-cream peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta">
+                  <I size={15} /> {label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </Panel>
+
+      <Panel
+        title="Price options"
+        action={
+          <Button type="button" size="sm" variant="outline" onClick={() => prices.append({ label: "", price: "" })}>
+            <Plus size={14} /> Add option
+          </Button>
+        }
+      >
+        <p className="-mt-2 mb-4 text-sm text-ink-muted">
+          Extra prices shown under the main price, e.g. single room, child with or without bed, land only.
+        </p>
+        {prices.fields.length === 0 && <p className="text-sm text-ink-muted">No extra options.</p>}
+        <ol className="space-y-3">
+          {prices.fields.map((f, i) => (
+            <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-sand/40 p-3">
+              <input className={`${inputClass} !mt-0 min-w-0 flex-[2]`} placeholder="e.g. Child 6–11 with extra bed" aria-label={`Price option ${i + 1} label`} {...register(`price_options.${i}.label`)} />
+              <input type="number" min={0} className={`${inputClass} !mt-0 w-36 lining-nums`} placeholder="₹" aria-label={`Price option ${i + 1} price`} {...register(`price_options.${i}.price`)} />
+              <RowTools index={i} count={prices.fields.length} onMove={prices.move} onRemove={prices.remove} label={`option ${i + 1}`} />
+            </li>
+          ))}
+        </ol>
       </Panel>
 
       <Panel title="Photos">
@@ -226,7 +336,7 @@ export default function PackageEditor({ pkg }) {
       <Panel
         title="Itinerary"
         action={
-          <Button type="button" size="sm" variant="outline" onClick={() => days.append({ day: days.fields.length + 1, title: "", description: "" })}>
+          <Button type="button" size="sm" variant="outline" onClick={() => days.append({ day: days.fields.length + 1, title: "", description: "", city: "", stay: "", activities: "", meals: [] })}>
             <Plus size={14} /> Add day
           </Button>
         }
@@ -241,10 +351,87 @@ export default function PackageEditor({ pkg }) {
               </div>
               <input className={inputClass} placeholder="Title, e.g. Arrive in Kochi" aria-label={`Day ${i + 1} title`} {...register(`itinerary.${i}.title`, { required: "Give each day a title" })} />
               {errors.itinerary?.[i]?.title && <span className="mt-1 block text-xs text-terracotta">{errors.itinerary[i].title.message}</span>}
-              <textarea rows={2} className={inputClass} placeholder="What happens on this day" aria-label={`Day ${i + 1} description`} {...register(`itinerary.${i}.description`)} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input className={inputClass} placeholder="City or area, e.g. Bangkok" aria-label={`Day ${i + 1} city`} {...register(`itinerary.${i}.city`)} />
+                <input className={inputClass} placeholder="Overnight stay, e.g. Hotel in Bangkok" aria-label={`Day ${i + 1} overnight stay`} {...register(`itinerary.${i}.stay`)} />
+              </div>
+              <textarea rows={3} className={inputClass} placeholder="The day's plan, one activity per line" aria-label={`Day ${i + 1} activities`} {...register(`itinerary.${i}.activities`)} />
+              <textarea rows={2} className={inputClass} placeholder="More about the day (optional)" aria-label={`Day ${i + 1} description`} {...register(`itinerary.${i}.description`)} />
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+                <span className="text-ink-muted">Meals included:</span>
+                {MEALS.map((m) => (
+                  <label key={m} className="flex items-center gap-2 capitalize">
+                    <input type="checkbox" value={m} className="h-4 w-4 accent-terracotta" {...register(`itinerary.${i}.meals`)} /> {m}
+                  </label>
+                ))}
+              </div>
             </li>
           ))}
         </ol>
+      </Panel>
+
+      <Panel
+        title="Hotels"
+        action={
+          <Button type="button" size="sm" variant="outline" onClick={() => hotels.append({ city: "", name: "", stars: "", nights: "", room: "" })}>
+            <Plus size={14} /> Add hotel
+          </Button>
+        }
+      >
+        <p className="-mt-2 mb-4 text-sm text-ink-muted">Name the hotel, or describe the category, e.g. &ldquo;4★ beach resort or similar&rdquo;.</p>
+        {hotels.fields.length === 0 && <p className="text-sm text-ink-muted">No hotels yet.</p>}
+        <ol className="space-y-3">
+          {hotels.fields.map((f, i) => (
+            <li key={f.id} className="rounded-2xl bg-sand/40 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Hotel {i + 1}</p>
+                <RowTools index={i} count={hotels.fields.length} onMove={hotels.move} onRemove={hotels.remove} label={`hotel ${i + 1}`} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+                <input className={inputClass} placeholder="City" aria-label={`Hotel ${i + 1} city`} {...register(`hotels.${i}.city`)} />
+                <input className={inputClass} placeholder="Hotel name or category" aria-label={`Hotel ${i + 1} name`} {...register(`hotels.${i}.name`)} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-[8rem_8rem_1fr]">
+                <select className={inputClass} aria-label={`Hotel ${i + 1} stars`} {...register(`hotels.${i}.stars`)}>
+                  <option value="">Stars</option>
+                  {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                    <option key={n} value={n}>
+                      {n}★
+                    </option>
+                  ))}
+                </select>
+                <input type="number" min={0} className={inputClass} placeholder="Nights" aria-label={`Hotel ${i + 1} nights`} {...register(`hotels.${i}.nights`)} />
+                <input className={inputClass} placeholder="Room type (optional)" aria-label={`Hotel ${i + 1} room type`} {...register(`hotels.${i}.room`)} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Panel>
+
+      <Panel title="Before you travel">
+        <p className="-mt-2 mb-5 text-sm text-ink-muted">
+          Useful facts about the destination. Leave anything blank to hide it. Lists take one item per line.
+        </p>
+        <div className="grid gap-5 md:grid-cols-2">
+          {TRAVEL_FACTS.map(({ key, label }) => (
+            <Field key={key} label={label}>
+              <textarea rows={2} className={inputClass} {...register(`travel_info.${key}`)} />
+            </Field>
+          ))}
+          {TRAVEL_LISTS.map(({ key, label }) => (
+            <Field key={key} label={label}>
+              <textarea rows={5} className={inputClass} {...register(`travel_info.${key}`)} />
+            </Field>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel title="Policies">
+        <PolicyRows title="Cancellation charges" rows={cancellation} name="cancellation_policy" register={register} whenHint="e.g. 15 to 29 days before departure" chargeHint="e.g. 30% of the package cost" />
+        <PolicyRows title="Payment schedule" rows={payment} name="payment_policy" register={register} whenHint="e.g. To confirm the booking" chargeHint="e.g. 25% advance" />
+        <Field label="Terms and conditions (one per line)" className="mt-6">
+          <textarea rows={6} className={inputClass} {...register("terms")} />
+        </Field>
       </Panel>
 
       <Panel
@@ -296,6 +483,29 @@ export default function PackageEditor({ pkg }) {
         </div>
       </div>
     </form>
+  );
+}
+
+function PolicyRows({ title, rows, name, register, whenHint, chargeHint }) {
+  return (
+    <div className="mt-6 first:mt-0">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <p className="text-sm font-medium">{title}</p>
+        <Button type="button" size="sm" variant="outline" onClick={() => rows.append({ when: "", charge: "" })}>
+          <Plus size={14} /> Add row
+        </Button>
+      </div>
+      {rows.fields.length === 0 && <p className="text-sm text-ink-muted">No rows yet.</p>}
+      <ol className="space-y-3">
+        {rows.fields.map((f, i) => (
+          <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-sand/40 p-3">
+            <input className={`${inputClass} !mt-0 min-w-0 flex-1`} placeholder={whenHint} aria-label={`${title} row ${i + 1}: when`} {...register(`${name}.${i}.when`)} />
+            <input className={`${inputClass} !mt-0 min-w-0 flex-1`} placeholder={chargeHint} aria-label={`${title} row ${i + 1}: amount`} {...register(`${name}.${i}.charge`)} />
+            <RowTools index={i} count={rows.fields.length} onMove={rows.move} onRemove={rows.remove} label={`row ${i + 1}`} />
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

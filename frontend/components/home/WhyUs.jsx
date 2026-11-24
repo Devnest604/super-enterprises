@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { getCurrentYear } from "@/components/layout/CurrentYear";
 import CountUp from "@/components/motion/CountUp";
+import ArchReveal from "@/components/motion/ArchReveal";
 import Reveal, { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { IMG } from "@/lib/images";
@@ -43,9 +44,9 @@ export default async function WhyUs() {
         </div>
 
         <Reveal className="relative">
-          <div className="arch relative aspect-[4/5] w-full">
+          <ArchReveal className="arch relative aspect-[4/5] w-full">
             <Image src={IMG.tajArch} alt="The Taj Mahal framed by a sandstone arch" fill sizes="(min-width: 1024px) 40vw, 90vw" className="object-cover" />
-          </div>
+          </ArchReveal>
           <div className="absolute -bottom-8 left-4 right-4 grid grid-cols-3 divide-x divide-espresso/10 rounded-3xl bg-cream p-6 text-center shadow-[0_30px_60px_-30px_rgba(43,33,27,0.5)] sm:left-8 sm:right-8">
             <Stat value={<CountUp from={1950} to={SITE.founded} />} label="Founded" />
             <Stat value={<CountUp to={years} suffix="+" />} label="Years" />

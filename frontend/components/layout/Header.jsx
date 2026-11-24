@@ -1,7 +1,9 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, Phone, X } from "lucide-react";
+import { motion, useScroll, useSpring } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,9 +11,13 @@ import { useEffect, useState } from "react";
 import UserMenu from "@/components/auth/UserMenu";
 import { useCallbackRequest } from "@/components/callback/CallbackProvider";
 import Button from "@/components/ui/Button";
+import Icon from "@/components/ui/Icon";
+import Logo from "@/components/ui/Logo";
+import SocialLinks from "@/components/ui/SocialLinks";
+import { IMG } from "@/lib/images";
 import { NAV, SITE } from "@/lib/site";
 
-const LIGHT_TOP = [/^\/packages\/(?!umrah-hajj$|india$)[^/]+$/, /^\/(login|signup|account|admin|verify-email|forgot-password|reset-password)(\/|$)/];
+const LIGHT_TOP = [/^\/packages\/(?!umrah-hajj$|india$|international$)[^/]+$/, /^\/(login|signup|account|admin|verify-email|forgot-password|reset-password)(\/|$)/];
 
 export default function Header() {
   const pathname = usePathname();
@@ -40,11 +46,8 @@ export default function Header() {
       ].join(" ")}
     >
       <div className="container-luxe flex h-20 items-center justify-between gap-6">
-        <Link href="/" className="group flex flex-col leading-none" aria-label={`${SITE.name} home`}>
-          <span className="whitespace-nowrap font-serif text-2xl tracking-wide sm:text-[1.7rem]">Super Enterprises</span>
-          <span className={`mt-1 whitespace-nowrap text-[0.62rem] font-semibold uppercase tracking-[0.32em] ${overHero ? "text-sand" : "text-brass"}`}>
-            Tours & Travels · Since 1991
-          </span>
+        <Link href="/" className="group -ml-1 flex items-center" aria-label={`${SITE.name} home`}>
+          <Logo subtitleClassName={overHero ? "text-sand" : "text-brass-deep"} />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -54,9 +57,6 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <a href={`tel:${SITE.primaryPhone}`} className="hidden items-center gap-2 whitespace-nowrap text-sm font-semibold xl:flex">
-            <Phone size={15} /> {SITE.mobiles[0]}
-          </a>
           <UserMenu overHero={overHero} />
           <Button size="sm" type="button" onClick={() => openCallback()}>
             Enquire
@@ -68,8 +68,8 @@ export default function Header() {
             <Menu size={26} />
           </Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-espresso/50 backdrop-blur-sm" />
-            <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-cream p-6 text-espresso shadow-2xl">
+            <Dialog.Overlay className="drawer-overlay fixed inset-0 z-50 bg-espresso/50 backdrop-blur-sm" />
+            <Dialog.Content className="drawer fixed inset-y-0 right-0 z-50 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-cream p-6 text-espresso shadow-2xl">
               <div className="flex items-center justify-between">
                 <Dialog.Title className="font-serif text-2xl">Menu</Dialog.Title>
                 <Dialog.Close className="rounded-full p-2 hover:bg-sand" aria-label="Close menu">
@@ -80,7 +80,12 @@ export default function Header() {
               <nav aria-label="Mobile" className="mt-6 flex flex-col">
                 {NAV.map((item) => (
                   <div key={item.label} className="border-b border-espresso/10 py-3">
-                    <Link href={item.href} onClick={() => setMobileOpen(false)} className="font-serif text-2xl">
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                      className="font-serif text-2xl transition-colors hover:text-terracotta aria-[current=page]:text-terracotta"
+                    >
                       {item.label}
                     </Link>
                     {item.children && (
@@ -108,12 +113,27 @@ export default function Header() {
                 <a href={`tel:${SITE.primaryPhone}`} className="flex items-center justify-center gap-2 pt-2 text-sm font-semibold">
                   <Phone size={15} /> {SITE.mobiles[0]}
                 </a>
+                <SocialLinks tone="light" className="justify-center pt-2" />
               </div>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
       </div>
+      {!overHero && <ScrollProgress />}
     </header>
+  );
+}
+
+/** Thin brass line along the header's lower edge showing how far down the page you are. */
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-brass to-terracotta"
+    />
   );
 }
 
@@ -135,26 +155,53 @@ function NavItem({ item, pathname }) {
     );
   }
 
+  const services = item.children.some((c) => c.icon);
   return (
     <div className="group relative">
       <Link href={item.href} className={`${base} inline-flex items-center gap-1`} aria-haspopup="true">
         {item.label}
-        <ChevronDown size={14} className="transition-transform duration-300 group-hover:rotate-180" />
+        <ChevronDown size={14} className="transition-transform duration-500 ease-luxe group-hover:rotate-180 group-focus-within:rotate-180" />
         {underline}
       </Link>
-      <div className="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-all duration-300 ease-luxe group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-        <div className="rounded-2xl border border-espresso/10 bg-cream p-2 text-espresso shadow-xl">
-          {item.children.map((c) => (
-            <Link
-              key={c.href + c.label}
-              href={c.href}
-              className="block rounded-xl px-4 py-2.5 text-sm transition hover:bg-sand/70 hover:text-terracotta"
-            >
-              {c.label}
-            </Link>
-          ))}
+      {/* The panel unfolds from the top; its items then rise in one after another (.nav-item in globals.css). */}
+      <div
+        className={`nav-panel invisible absolute transition-[visibility] duration-300 left-1/2 top-full -translate-x-1/2 pt-4 group-hover:visible group-focus-within:visible ${services ? "w-[34rem]" : "w-[26rem]"}`}
+      >
+        <div className="nav-panel-inner origin-top rounded-3xl border border-espresso/10 bg-cream p-3 text-espresso shadow-[0_2px_6px_rgba(43,33,27,0.08),0_30px_60px_-25px_rgba(43,33,27,0.45)]">
+          <span aria-hidden="true" className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-espresso/10 bg-cream" />
+          <div className={services ? "grid grid-cols-2 gap-1" : "flex flex-col gap-1"}>
+            {item.children.map((c, n) =>
+              services ? <ServiceLink key={c.href + c.label} item={c} n={n} /> : <PackageLink key={c.href + c.label} item={c} n={n} />,
+            )}
+          </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function PackageLink({ item, n }) {
+  return (
+    <Link href={item.href} style={{ "--i": n }} className="nav-item group/item flex items-center gap-4 rounded-2xl p-2.5 pr-4 transition-colors duration-300 hover:bg-white">
+      <span className="relative h-14 w-16 shrink-0 overflow-hidden rounded-xl">
+        <Image src={IMG[item.image]} alt="" fill sizes="64px" className="object-cover transition-transform duration-700 ease-luxe group-hover/item:scale-110" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-serif text-xl leading-tight transition-colors group-hover/item:text-terracotta">{item.label}</span>
+        <span className="block truncate text-[0.82rem] text-ink-muted">{item.blurb}</span>
+      </span>
+      <ArrowRight size={16} className="shrink-0 -translate-x-2 text-terracotta opacity-0 transition-all duration-500 ease-luxe group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+    </Link>
+  );
+}
+
+function ServiceLink({ item, n }) {
+  return (
+    <Link href={item.href} style={{ "--i": n }} className="nav-item group/item flex items-center gap-3 rounded-2xl p-2 transition-colors duration-300 hover:bg-white">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-olive/10 text-olive transition-colors duration-300 group-hover/item:bg-terracotta group-hover/item:text-cream">
+        <Icon name={item.icon} size={17} strokeWidth={1.7} />
+      </span>
+      <span className="text-[0.9rem] font-medium transition-colors group-hover/item:text-terracotta">{item.label}</span>
+    </Link>
   );
 }

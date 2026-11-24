@@ -6,6 +6,7 @@ const STATIC = [
   ["/packages", 0.9, "daily"],
   ["/packages/umrah-hajj", 0.9, "daily"],
   ["/packages/india", 0.9, "daily"],
+  ["/packages/international", 0.9, "daily"],
   ["/services", 0.8, "monthly"],
   ["/about", 0.6, "yearly"],
   ["/contact", 0.7, "yearly"],

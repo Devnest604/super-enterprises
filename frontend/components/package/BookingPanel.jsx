@@ -43,6 +43,20 @@ export default function BookingPanel({ pkg }) {
           )}
         </div>
 
+        {pkg.price_options?.length > 0 && (
+          <dl className="mt-5 divide-y divide-espresso/8 rounded-2xl bg-sand/40 px-4 text-sm">
+            {pkg.price_options.map((o, i) => (
+              <div key={i} className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="text-ink-muted">{o.label}</dt>
+                <dd className="shrink-0 font-semibold lining-nums">{formatPrice(o.price)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {pkg.min_travellers > 1 && (
+          <p className="mt-3 text-xs text-ink-muted">Prices are for a minimum of {pkg.min_travellers} travellers booking together.</p>
+        )}
+
         {pkg.rating_count > 0 && (
           <p className="mt-5 flex items-center gap-1.5 text-sm">
             <Star size={15} className="fill-brass text-brass" />

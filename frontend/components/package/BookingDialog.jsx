@@ -13,13 +13,18 @@ import { Field, inputClass } from "@/components/forms/fields";
 import Button from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/site";
+import { istDate, loadTrip } from "@/lib/trip";
 
 import { durationLabel } from "./PackageCard";
 
-/** YYYY-MM-DD in India time, `offsetDays` from today. The API checks the same rule. */
-export function istDate(offsetDays = 0) {
-  const ist = new Date(Date.now() + 5.5 * 3600_000 + offsetDays * 86_400_000);
-  return ist.toISOString().slice(0, 10);
+export { istDate };
+
+/** Start from the date and travellers chosen in the home page search, when they still fit. */
+function tripDefaults() {
+  const t = loadTrip();
+  const okDate = typeof t.date === "string" && t.date >= istDate(1) && t.date <= istDate(730);
+  const n = (v, min, max, fallback) => (Number.isInteger(v) && v >= min && v <= max ? v : fallback);
+  return { start_date: okDate ? t.date : "", adults: n(t.adults, 1, 20, 2), children: n(t.children, 0, 10, 0), special_requests: "" };
 }
 
 /** "Request Booking" dialog: email check → form → confirmation. */
@@ -110,7 +115,7 @@ function BookingForm({ pkg }) {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: { start_date: "", adults: 2, children: 0, special_requests: "" } });
+  } = useForm({ resolver: zodResolver(schema), defaultValues: tripDefaults() });
   const adults = useWatch({ control, name: "adults" });
 
   const submit = async (values) => {

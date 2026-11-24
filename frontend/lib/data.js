@@ -1,7 +1,7 @@
 // Server-side data access. Every function is cached ("use cache") so pages can
-// be prerendered under cacheComponents; the cache refreshes every few minutes.
-// List functions fall back to empty results if the API is unreachable, so the
-// site still renders (and builds) without the backend.
+// be prerendered under cacheComponents. If the API is unreachable, functions
+// fall back to empty results so the site still renders (and builds), and that
+// fallback is cached for a minute only, so the real data returns quickly.
 import { cacheLife, cacheTag } from "next/cache";
 
 import { API_URL } from "./api";
@@ -13,11 +13,19 @@ async function get(path) {
   return res.json();
 }
 
-async function safe(promise, fallback) {
+// Inline profile for failed fetches: retried after a minute. `expire` stays at
+// 5 minutes so the entry can still be prerendered (shorter would make it dynamic).
+const RETRY_SOON = { stale: 60, revalidate: 60, expire: 300 };
+
+/** Await `promise` inside a "use cache" function, setting its cache life: `life` on success, a minute on failure. */
+async function safe(promise, fallback, life) {
   try {
-    return (await promise) ?? fallback;
+    const value = (await promise) ?? fallback;
+    cacheLife(life);
+    return value;
   } catch (e) {
     console.error("[data]", e.message);
+    cacheLife(RETRY_SOON);
     return fallback;
   }
 }
@@ -27,67 +35,97 @@ const EMPTY_PAGE = { items: [], total: 0, page: 1, page_size: 12 };
 /** `params` is a plain object of API query params (see backend/app/routers/packages.py). */
 export async function searchPackages(params = {}) {
   "use cache";
-  cacheLife("minutes");
   cacheTag("packages");
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== ""));
-  return safe(get(`/packages?${qs}`), EMPTY_PAGE);
-}
-
-export async function getFeaturedPackages(limit = 12) {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("packages");
-  return safe(get(`/packages/featured?limit=${limit}`), []);
+  return safe(get(`/packages?${qs}`), EMPTY_PAGE, "minutes");
 }
 
 export async function getPackage(slug) {
   "use cache";
-  cacheLife("minutes");
   cacheTag("packages", `package:${slug}`);
-  return safe(get(`/packages/${encodeURIComponent(slug)}`), null);
+  return safe(get(`/packages/${encodeURIComponent(slug)}`), null, "minutes");
 }
 
 export async function getPackageSlugs() {
   "use cache";
-  cacheLife("hours");
   cacheTag("packages");
-  const page = await safe(get("/packages?page_size=48"), EMPTY_PAGE);
+  const page = await safe(get("/packages?page_size=48"), EMPTY_PAGE, "hours");
   return page.items.map((p) => p.slug);
 }
 
 export async function getDestinations() {
   "use cache";
-  cacheLife("hours");
   cacheTag("packages");
-  return safe(get("/packages/destinations"), []);
+  return safe(get("/packages/destinations"), [], "hours");
 }
 
 export async function getServices() {
   "use cache";
-  cacheLife("hours");
   cacheTag("services");
-  return safe(get("/services"), []);
+  return safe(get("/services"), [], "hours");
 }
 
 export async function getService(slug) {
   "use cache";
-  cacheLife("hours");
   cacheTag("services", `service:${slug}`);
-  return safe(get(`/services/${encodeURIComponent(slug)}`), null);
+  return safe(get(`/services/${encodeURIComponent(slug)}`), null, "hours");
 }
 
 // Reviews change when an admin approves one, which also refreshes the
 // "packages" tag (app/admin/actions.js), so they share it.
 export async function getPackageReviews(slug) {
   "use cache";
-  cacheLife("minutes");
   cacheTag("packages", `package:${slug}`);
-  return safe(get(`/packages/${encodeURIComponent(slug)}/reviews`), []);
+  return safe(get(`/packages/${encodeURIComponent(slug)}/reviews`), [], "minutes");
 }
 
 export async function getFeaturedReviews() {
   "use cache";
-  cacheLife("minutes");
   cacheTag("packages");
-  return safe(get("/reviews/featured"), []);
+  return safe(get("/reviews/featured"), [], "minutes");
+}
+
+/**
+ * The agency's Google rating and its most relevant reviews, live from the
+ * Google Places API (New). Needs GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID in
+ * frontend/.env.local; returns null without them, and the home page then shows
+ * the rating from lib/site.js with links to the Google listing instead.
+ * Google's terms require showing each author's name and the Google attribution,
+ * which components/home/GoogleReviews.jsx does.
+ */
+export async function getGoogleReviews() {
+  "use cache";
+  cacheTag("google-reviews");
+  const key = process.env.GOOGLE_PLACES_API_KEY;
+  const placeId = process.env.GOOGLE_PLACE_ID;
+  if (!key || !placeId) {
+    cacheLife("days");
+    return null;
+  }
+  return safe(
+    (async () => {
+      const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=en`, {
+        headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "rating,userRatingCount,reviews,googleMapsUri" },
+      });
+      if (!res.ok) throw new Error(`Google Places ${res.status}`);
+      const p = await res.json();
+      return {
+        rating: p.rating,
+        count: p.userRatingCount,
+        url: p.googleMapsUri,
+        writeUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`,
+        reviews: (p.reviews ?? [])
+          .filter((r) => r.text?.text)
+          .map((r) => ({
+            author: r.authorAttribution?.displayName ?? "Google user",
+            authorUrl: r.authorAttribution?.uri,
+            rating: r.rating,
+            text: r.text.text,
+            when: r.relativePublishTimeDescription,
+          })),
+      };
+    })(),
+    null,
+    "days",
+  );
 }

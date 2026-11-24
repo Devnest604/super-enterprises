@@ -16,6 +16,8 @@ export function agencyJsonLd() {
     telephone: SITE.primaryPhone,
     email: SITE.email,
     foundingDate: String(SITE.founded),
+    founder: { "@type": "Person", name: SITE.founder.replace(/^Mr\.\s*/, "") },
+    logo: `${SITE_URL}/icon.svg`,
     address: {
       "@type": "PostalAddress",
       streetAddress: `${SITE.address[0]}, ${SITE.address[1]}`,

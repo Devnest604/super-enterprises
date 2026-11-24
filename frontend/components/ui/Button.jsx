@@ -1,11 +1,12 @@
 import Link from "next/link";
 
+// Look and motion live in globals.css (.btn, .btn-primary…); sizes are utilities.
 const VARIANTS = {
-  primary:
-    "bg-terracotta text-cream hover:bg-terracotta-deep shadow-[0_10px_30px_-12px_rgba(181,86,47,0.7)]",
-  outline: "border border-espresso/25 text-espresso hover:border-terracotta hover:text-terracotta",
-  light: "border border-cream/40 text-cream hover:bg-cream hover:text-espresso",
-  ghost: "text-espresso hover:text-terracotta",
+  primary: "btn-primary",
+  outline: "btn-outline",
+  light: "btn-light",
+  cream: "btn-cream",
+  ghost: "btn-ghost",
 };
 
 const SIZES = {
@@ -15,13 +16,7 @@ const SIZES = {
 };
 
 export function buttonClass({ variant = "primary", size = "md", className = "" } = {}) {
-  return [
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-wide",
-    "transition-all duration-500 ease-luxe disabled:opacity-60 disabled:pointer-events-none",
-    VARIANTS[variant],
-    SIZES[size],
-    className,
-  ].join(" ");
+  return ["btn", VARIANTS[variant], SIZES[size], className].filter(Boolean).join(" ");
 }
 
 export default function Button({ href, variant, size, className, children, ...props }) {

@@ -16,7 +16,7 @@ const PACKAGE_STATUS = {
   archived: { label: "Archived", className: "bg-espresso/10 text-ink-muted" },
 };
 const FILTERS = [["", "All"], ["active", "Live"], ["draft", "Drafts"], ["archived", "Archived"]];
-const CATEGORY = { "umrah-hajj": "Umrah & Hajj", india: "India" };
+const CATEGORY = { "umrah-hajj": "Umrah & Hajj", india: "India", international: "International" };
 
 export default function AdminPackages() {
   const [status, setStatus] = useState("");

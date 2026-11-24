@@ -13,11 +13,15 @@ import { IMG } from "@/lib/images";
 import { SERVICES_NAV, SITE, whatsappLink } from "@/lib/site";
 
 const HEADER_IMG = {
+  "air-tickets": IMG.planeWing,
+  reconfirmation: IMG.airportTraveller,
+  passports: IMG.passports,
+  emigration: IMG.runway,
+  "visa-assistance": IMG.globe,
+  "certificate-attestation": IMG.signing,
+  "bus-tickets": IMG.bus,
   "umrah-hajj": IMG.makkah,
-  "air-tickets": IMG.peaks,
-  "bus-tickets": IMG.coorg,
-  "tourist-car-rental": IMG.keralaBackwaters,
-  "visa-assistance": IMG.tajArch,
+  "tourist-car-rental": IMG.taxi,
 };
 
 export function generateStaticParams() {
@@ -50,7 +54,7 @@ async function ServiceDetail({ params }) {
         eyebrow="Travel services"
         title={service.title}
         intro={service.summary}
-        image={HEADER_IMG[slug] ?? IMG.himalaya}
+        image={HEADER_IMG[slug] ?? IMG.travelFlatlay}
         crumbs={[{ label: "Services", href: "/services" }, { label: service.title }]}
       />
 

@@ -50,7 +50,7 @@ export function toApiParams(search, category) {
   const page = Math.max(1, Number.parseInt(s.page, 10) || 1);
   return {
     q: s.q.slice(0, 80) || undefined,
-    category: category ?? (["umrah-hajj", "india"].includes(s.category) ? s.category : undefined),
+    category: category ?? (["umrah-hajj", "india", "international"].includes(s.category) ? s.category : undefined),
     destination: s.destination || undefined,
     min_price: minPrice,
     max_price: maxPrice,

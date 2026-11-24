@@ -3,7 +3,7 @@ import { IMG } from "@/lib/images";
 
 export const metadata = {
   title: "Holiday & Pilgrimage Packages",
-  description: "Umrah & Hajj packages and curated India holidays from Super Enterprises, Udupi.",
+  description: "Holiday packages across India and abroad, and Umrah & Hajj from Super Enterprises, Udupi.",
 };
 
 export default function PackagesPage({ searchParams }) {

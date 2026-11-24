@@ -87,11 +87,12 @@ export default function PackageFilters({ destinations, fixedCategory }) {
         {!fixedCategory && (
           <fieldset>
             <legend className={label}>Journey</legend>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {[
                 ["", "All"],
-                ["umrah-hajj", "Umrah & Hajj"],
                 ["india", "India"],
+                ["international", "International"],
+                ["umrah-hajj", "Umrah & Hajj"],
               ].map(([v, l]) => (
                 <button
                   key={l}

@@ -1,19 +1,20 @@
 "use client";
 
-import { ArrowDown, Search } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { EASE } from "@/components/motion/Reveal";
+
+import HeroSearch from "./HeroSearch";
 import { HERO_SLIDES } from "@/lib/images";
 import { SITE } from "@/lib/site";
 
 const HEADLINE = ["Journeys", "arranged", "with care,", "from Udupi", "to the world."];
 const SLIDE_MS = 6500;
 
-export default function Hero() {
+export default function Hero({ destinations }) {
   const ref = useRef(null);
   const [index, setIndex] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -82,8 +83,8 @@ export default function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: EASE, delay: 1.1 }}
         >
-          Umrah &amp; Hajj, India holidays, air tickets and visas — arranged personally by Udupi&apos;s travel
-          family for over three decades.
+          Holidays across India and abroad, air tickets, visas, passports and pilgrimages, arranged personally by
+          Udupi&apos;s travel family for over three decades.
         </motion.p>
 
         <motion.div
@@ -91,7 +92,7 @@ export default function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE, delay: 1.3 }}
         >
-          <HeroSearch />
+          <HeroSearch destinations={destinations} />
         </motion.div>
 
         <div className="mt-10 flex items-center justify-between gap-6">
@@ -106,81 +107,18 @@ export default function Hero() {
                 onClick={() => setIndex(i)}
                 className="group flex items-center gap-2 py-2"
               >
-                <span className={`h-px transition-all duration-700 ease-luxe ${i === index ? "w-12 bg-brass" : "w-6 bg-cream/40 group-hover:bg-cream"}`} />
-                <span className={`hidden text-xs uppercase tracking-[0.2em] sm:inline ${i === index ? "text-cream" : "text-cream/50"}`}>
+                <span className={`h-px transition-all duration-700 ease-luxe ${i === index ? "w-12 bg-brass" : "w-6 bg-cream/60 group-hover:w-9 group-hover:bg-cream"}`} />
+                <span className={`hidden text-xs uppercase tracking-[0.2em] sm:inline ${i === index ? "text-cream" : "text-cream/90 group-hover:text-cream"}`}>
                   {s.label}
                 </span>
               </button>
             ))}
           </div>
-          <a href="#discover" className="hidden items-center gap-2 text-xs uppercase tracking-[0.25em] text-sand/80 hover:text-cream md:flex">
+          <a href="#discover" className="hidden items-center gap-2 text-xs uppercase tracking-[0.25em] text-sand/90 hover:text-cream md:flex">
             Scroll <ArrowDown size={14} className="animate-bounce motion-reduce:animate-none" />
           </a>
         </div>
       </motion.div>
     </section>
-  );
-}
-
-const DURATIONS = [
-  { label: "Any length", value: "" },
-  { label: "Short break (1–4 days)", value: "1-4" },
-  { label: "A week (5–8 days)", value: "5-8" },
-  { label: "Longer (9+ days)", value: "9-" },
-];
-
-function HeroSearch() {
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const [category, setCategory] = useState("");
-  const [days, setDays] = useState("");
-
-  const submit = (e) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (q.trim()) params.set("q", q.trim());
-    if (days) params.set("days", days);
-    const base = category ? `/packages/${category}` : "/packages";
-    router.push(params.size ? `${base}?${params}` : base);
-  };
-
-  const field = "w-full bg-transparent py-1 text-base text-espresso outline-none placeholder:text-ink-muted/70";
-  const label = "text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brass";
-
-  return (
-    <form
-      onSubmit={submit}
-      role="search"
-      className="mt-10 grid max-w-4xl gap-1 rounded-[1.75rem] bg-cream/95 p-2 shadow-2xl backdrop-blur md:grid-cols-[1.4fr_1fr_1fr_auto] md:rounded-full"
-    >
-      <label className="block rounded-full px-5 py-2.5 md:border-r md:border-espresso/10">
-        <span className={label}>Where to?</span>
-        <input className={field} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Kerala, Makkah, Kashmir…" />
-      </label>
-      <label className="block rounded-full px-5 py-2.5 md:border-r md:border-espresso/10">
-        <span className={label}>Journey</span>
-        <select className={field} value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">All journeys</option>
-          <option value="umrah-hajj">Umrah &amp; Hajj</option>
-          <option value="india">India holidays</option>
-        </select>
-      </label>
-      <label className="block rounded-full px-5 py-2.5">
-        <span className={label}>Duration</span>
-        <select className={field} value={days} onChange={(e) => setDays(e.target.value)}>
-          {DURATIONS.map((d) => (
-            <option key={d.label} value={d.value}>
-              {d.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        type="submit"
-        className="flex h-14 items-center justify-center gap-2 rounded-full bg-terracotta px-8 font-semibold text-cream transition-colors duration-500 hover:bg-terracotta-deep"
-      >
-        <Search size={18} /> Search
-      </button>
-    </form>
   );
 }
