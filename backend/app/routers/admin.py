@@ -155,7 +155,7 @@ async def update_lead(lead_id: str, body: LeadUpdateIn):
 @router.get("/packages")
 async def list_packages(
     status: Literal["active", "draft", "archived"] | None = None,
-    category: Literal["umrah-hajj", "india"] | None = None,
+    category: Literal["umrah-hajj", "india", "international"] | None = None,
     q: str | None = Query(None, max_length=80),
 ):
     filt = _search(q, ["title", "destination", "slug"])

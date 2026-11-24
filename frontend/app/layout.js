@@ -1,6 +1,7 @@
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 
 import AuthProvider from "@/components/auth/AuthProvider";
+import SignInNudge from "@/components/auth/SignInNudge";
 import CallbackProvider from "@/components/callback/CallbackProvider";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -31,11 +32,13 @@ export const metadata = {
     template: `%s · ${SITE.name}`,
   },
   description:
-    "Umrah & Hajj, India holiday packages, air tickets, visas and passports. Super Enterprises, Udupi's trusted travel partner since 1991.",
+    "Holiday packages across India and abroad, air tickets, visas, passports and Umrah & Hajj. Super Enterprises, Udupi's trusted travel partner since 1991.",
   metadataBase: new URL(SITE_URL),
   openGraph: { siteName: SITE.name, locale: "en_IN", type: "website" },
   twitter: { card: "summary_large_image" },
 };
+
+export const viewport = { themeColor: "#2b211b" };
 
 export default function RootLayout({ children }) {
   return (
@@ -59,6 +62,7 @@ export default function RootLayout({ children }) {
               </main>
               <Footer />
               <WhatsAppButton />
+              <SignInNudge />
             </CallbackProvider>
           </AuthProvider>
         </MotionProvider>

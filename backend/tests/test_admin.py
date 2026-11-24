@@ -120,6 +120,50 @@ async def test_package_create_edit_and_archive(client):
     assert await Package.find({"status": "active"}).count() > 0
 
 
+async def test_package_rich_details_round_trip(client):
+    """Route, hotels, day plans, price options, policies and travel info are all editable."""
+    await verified_user(client)
+    await make_admin(client)
+    rich = {
+        **NEW_PACKAGE,
+        "status": "active",
+        "stays": [{"city": "Madikeri", "nights": 1}, {"city": " ", "nights": 5}, {"city": "Kushalnagar", "nights": 1}],
+        "services": ["hotel", "meals", "hotel"],
+        "hotels": [{"city": "Madikeri", "name": "Estate stay or similar", "stars": 3, "nights": 1}, {"city": "", "name": ""}],
+        "price_options": [{"label": "Single room", "price": 15000}],
+        "min_travellers": 2,
+        "itinerary": [
+            {"day": 1, "title": "Arrive", "city": " Madikeri ", "activities": ["Check in", " "], "meals": ["dinner", "breakfast", "dinner"], "stay": "Estate"},
+        ],
+        "cancellation_policy": [{"when": "7 days before", "charge": "25%"}, {"when": "", "charge": ""}],
+        "payment_policy": [{"when": "At booking", "charge": "Full payment"}],
+        "terms": ["Prices per adult", "  "],
+        "travel_info": {"best_time": "October to March", "packing": ["Jacket", ""]},
+    }
+    r = await client.post(f"{A}/packages", json=rich)
+    assert r.status_code == 201, r.text
+    pkg = r.json()
+    assert [s["city"] for s in pkg["stays"]] == ["Madikeri", "Kushalnagar"]
+    assert pkg["services"] == ["hotel", "meals"]
+    assert len(pkg["hotels"]) == 1 and len(pkg["cancellation_policy"]) == 1 and pkg["terms"] == ["Prices per adult"]
+    day = pkg["itinerary"][0]
+    assert day["city"] == "Madikeri" and day["activities"] == ["Check in"] and day["meals"] == ["breakfast", "dinner"]
+    assert pkg["travel_info"]["packing"] == ["Jacket"] and pkg["travel_info"]["best_time"] == "October to March"
+
+    public = (await client.get(f"/api/v1/packages/{NEW_PACKAGE['slug']}")).json()
+    assert public["price_options"] == [{"label": "Single room", "price": 15000}] and public["min_travellers"] == 2
+
+    for bad in (
+        {"stays": [{"city": "Madikeri", "nights": 3}]},  # more nights than the package
+        {"services": ["spa"]},
+        {"hotels": [{"city": "Madikeri", "name": "X", "stars": 9}]},
+        {"min_travellers": 30, "max_group_size": 10},
+        {"itinerary": [{"day": 1, "title": "A", "meals": ["brunch"]}]},
+    ):
+        r = await client.post(f"{A}/packages", json={**rich, "slug": "other-slug", **bad})
+        assert r.status_code == 422, bad
+
+
 async def test_leads_inbox_and_users(client):
     await client.post("/api/v1/leads/callback", json={"name": "Fathima", "phone": "9845000000"})
     await client.post("/api/v1/leads/contact", json={"name": "Ravi", "phone": "9845000001", "email": "ravi@example.com", "subject": "Kerala trip", "message": "Please call me about Kerala."})

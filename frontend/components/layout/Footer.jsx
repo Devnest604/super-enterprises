@@ -1,7 +1,9 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 
-import { SERVICES_NAV, SITE, whatsappLink } from "@/lib/site";
+import Logo from "@/components/ui/Logo";
+import SocialLinks from "@/components/ui/SocialLinks";
+import { directionsUrl, SERVICES_NAV, SITE, whatsappLink } from "@/lib/site";
 
 import CurrentYear from "./CurrentYear";
 
@@ -11,17 +13,21 @@ export default function Footer() {
       <div className="container-luxe py-20">
         <div className="grid gap-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
-            <p className="font-serif text-3xl text-cream">Super Enterprises</p>
-            <p className="eyebrow mt-2">Tours & Travels · Udupi</p>
-            <p className="mt-6 max-w-sm text-[0.95rem] leading-relaxed text-sand/80">
-              {SITE.tagline}. IATA-accredited air ticketing, visas, Umrah &amp; Hajj and curated holidays,
-              arranged personally for over three decades.
+            <Link href="/" className="group inline-flex text-cream" aria-label={`${SITE.name} home`}>
+              <Logo markClassName="h-14 w-14" subtitleClassName="text-brass" />
+            </Link>
+            <p className="eyebrow mt-5">Tours & Travels · Udupi · Since 1991</p>
+            <p className="mt-6 max-w-sm text-[0.95rem] leading-relaxed text-sand/90">
+              {SITE.tagline}. Holidays across India and abroad, IATA-accredited air ticketing, visas,
+              passports and pilgrimages, arranged personally for over three decades.
             </p>
+            <SocialLinks className="mt-8" />
           </div>
 
           <FooterCol title="Explore">
-            <FooterLink href="/packages/umrah-hajj">Umrah &amp; Hajj</FooterLink>
             <FooterLink href="/packages/india">India Packages</FooterLink>
+            <FooterLink href="/packages/international">International Packages</FooterLink>
+            <FooterLink href="/packages/umrah-hajj">Umrah &amp; Hajj</FooterLink>
             <FooterLink href="/about">About Us</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>
             <FooterLink href="/privacy">Privacy Policy</FooterLink>
@@ -37,7 +43,7 @@ export default function Footer() {
           </FooterCol>
 
           <FooterCol title="Visit us">
-            <p className="flex gap-3 text-[0.95rem] text-sand/80">
+            <p className="flex gap-3 text-[0.95rem] text-sand/90">
               <MapPin size={18} className="mt-1 shrink-0 text-brass" />
               <span>
                 {SITE.address.map((l) => (
@@ -47,7 +53,7 @@ export default function Footer() {
                 ))}
               </span>
             </p>
-            <p className="flex gap-3 text-[0.95rem] text-sand/80">
+            <p className="flex gap-3 text-[0.95rem] text-sand/90">
               <Phone size={18} className="mt-1 shrink-0 text-brass" />
               <span>
                 {[...SITE.mobiles, ...SITE.landlines].map((n) => (
@@ -57,7 +63,7 @@ export default function Footer() {
                 ))}
               </span>
             </p>
-            <p className="flex gap-3 text-[0.95rem] text-sand/80">
+            <p className="flex gap-3 text-[0.95rem] text-sand/90">
               <Mail size={18} className="mt-1 shrink-0 text-brass" />
               <a href={`mailto:${SITE.email}`} className="hover:text-cream">
                 {SITE.email}
@@ -69,13 +75,16 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="inline-block text-sm font-semibold text-brass hover:text-cream"
             >
-              Chat on WhatsApp →
+              Chat on WhatsApp
+            </a>
+            <a href={directionsUrl()} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-semibold text-brass hover:text-cream">
+              Get directions
             </a>
           </FooterCol>
         </div>
 
         <div className="rule-brass mt-16 opacity-40" />
-        <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-sand/60 sm:flex-row">
+        <div className="mt-6 flex flex-col justify-between gap-2 text-xs text-sand/90 sm:flex-row">
           <p>© <CurrentYear /> Super Enterprises, Udupi. All rights reserved.</p>
           <p>Serving travellers since {SITE.founded}</p>
         </div>
@@ -95,7 +104,7 @@ function FooterCol({ title, children }) {
 
 function FooterLink({ href, children }) {
   return (
-    <Link href={href} className="text-[0.95rem] text-sand/80 transition hover:translate-x-1 hover:text-cream">
+    <Link href={href} className="text-[0.95rem] text-sand/90 transition hover:translate-x-1 hover:text-cream">
       {children}
     </Link>
   );

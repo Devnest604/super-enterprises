@@ -14,10 +14,10 @@ export default function DestinationStrip() {
         <SectionHeading
           align="center"
           eyebrow="Where we take you"
-          title="From the holy cities to the hills of home"
+          title="From the backwaters of home to cities across the world"
         />
       </div>
-      <div className="group/strip relative mt-14">
+      <div className="group/strip fade-x relative mt-14">
         <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-6 pl-6 group-hover/strip:[animation-play-state:paused] group-focus-within/strip:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none motion-reduce:overflow-x-auto">
           {tiles.map((t, i) => (
             <Link

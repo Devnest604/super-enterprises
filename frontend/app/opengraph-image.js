@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { EMBLEM_DATA_URI } from "@/lib/brand";
 import { SITE } from "@/lib/site";
 
 // The default share image (WhatsApp, Facebook, X…). Package pages use their
@@ -25,10 +26,14 @@ export default function Image() {
           fontFamily: "serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 26, letterSpacing: 8, color: "#b08d57" }}>{`TOURS & TRAVELS · UDUPI · SINCE ${SITE.founded}`}</div>
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain img */}
+          <img src={EMBLEM_DATA_URI} width={84} height={84} alt="" />
+          <div style={{ display: "flex", marginLeft: 24, fontSize: 26, letterSpacing: 8, color: "#b08d57" }}>{`TOURS & TRAVELS · UDUPI · SINCE ${SITE.founded}`}</div>
+        </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 108, lineHeight: 1 }}>{SITE.name}</div>
-          <div style={{ marginTop: 28, fontSize: 40, color: "#e8dcc8" }}>{"Umrah & Hajj · India holidays · Air tickets · Visas"}</div>
+          <div style={{ marginTop: 28, fontSize: 40, color: "#e8dcc8" }}>{"Holidays · Air tickets · Visas · Pilgrimages"}</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", fontSize: 28, color: "#e8dcc8" }}>
           <div style={{ width: 64, height: 3, background: "#b5562f", marginRight: 20 }} />

@@ -24,20 +24,17 @@ export default async function ServicesPage() {
         eyebrow="Travel services"
         title="Everything your journey needs, at one desk"
         intro="From the first passport application to the last airport transfer, our Udupi team handles the details in person."
-        image={IMG.peaks}
+        image={IMG.travelFlatlay}
         crumbs={[{ label: "Services" }]}
       />
       <section className="container-luxe py-20 sm:py-28">
         <Stagger className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {list.map((s, i) => (
+          {list.map((s) => (
             <StaggerItem key={s.slug}>
               <Link
                 href={`/services/${s.slug}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white/60 p-9 ring-1 ring-espresso/8 transition-all duration-700 ease-luxe hover:-translate-y-1.5 hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(43,33,27,0.45)]"
+                className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white/70 p-9 shadow-[0_1px_2px_rgba(43,33,27,0.05),0_12px_30px_-22px_rgba(43,33,27,0.35)] ring-1 ring-espresso/8 transition-all duration-700 ease-luxe hover:-translate-y-1.5 hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(43,33,27,0.45)]"
               >
-                <span className="absolute right-8 top-8 font-serif text-6xl text-sand transition-colors duration-500 group-hover:text-terracotta/20">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta/10 text-terracotta transition-colors duration-500 group-hover:bg-terracotta group-hover:text-cream">
                   <Icon name={s.icon} size={24} strokeWidth={1.5} />
                 </span>

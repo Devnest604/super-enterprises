@@ -3,7 +3,7 @@
 export const API_URL =
   typeof window === "undefined" ? `${process.env.API_INTERNAL_URL ?? "http://localhost:8000"}/api/v1` : "/api/v1";
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, detail) {
     super(typeof detail === "string" ? detail : "Request failed");
     this.status = status;
@@ -32,7 +32,7 @@ async function request(path, { method = "GET", body, ...init }) {
 let refreshing = null;
 
 /** Refreshes the session once, even if many requests 401 at the same time. */
-export function refreshSession() {
+function refreshSession() {
   refreshing ??= request("/auth/refresh", { method: "POST" })
     .then(({ res }) => res.ok)
     .finally(() => {
