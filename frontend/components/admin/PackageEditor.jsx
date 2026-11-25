@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { refreshPackagePages } from "@/app/admin/actions";
+import { IMAGE_HOSTS, slugify } from "@/components/admin/ui";
 import { Field, inputClass } from "@/components/forms/fields";
 import Button from "@/components/ui/Button";
 import { MEALS, SERVICES, TRAVEL_FACTS, TRAVEL_LISTS } from "@/components/package/meta";
@@ -17,17 +18,6 @@ import { Panel } from "./ui";
 // Backend PackageIn (backend/app/schemas/admin.py) is the source of truth for validation.
 const LINE_LISTS = ["images", "highlights", "inclusions", "exclusions", "know_before_you_go", "terms"];
 const COMMA_LISTS = ["cities", "travel_styles"];
-const IMAGE_HOSTS = ["images.unsplash.com", "res.cloudinary.com"]; // = next.config.mjs remotePatterns
-
-const slugify = (s) =>
-  s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 120);
 
 const EMPTY = {
   title: "",

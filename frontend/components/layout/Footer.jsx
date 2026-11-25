@@ -28,7 +28,9 @@ export default function Footer() {
             <FooterLink href="/packages/india">India Packages</FooterLink>
             <FooterLink href="/packages/international">International Packages</FooterLink>
             <FooterLink href="/packages/umrah-hajj">Umrah &amp; Hajj</FooterLink>
-            <FooterLink href="/currency-exchange">Currency Exchange</FooterLink>
+            <FooterLink href="/plan-my-trip">Plan My Trip</FooterLink>
+            <FooterLink href="/guides">Travel Guides &amp; News</FooterLink>
+            <FooterLink href="/currency-exchange">Forex &amp; Currency Exchange</FooterLink>
             <FooterLink href="/about">About Us</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>
             <FooterLink href="/privacy">Privacy Policy</FooterLink>

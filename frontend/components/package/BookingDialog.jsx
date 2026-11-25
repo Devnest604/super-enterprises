@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarCheck, CheckCircle2, MailWarning, Minus, Plus, X } from "lucide-react";
+import { CalendarCheck, CheckCircle2, MailWarning, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Field, inputClass } from "@/components/forms/fields";
+import Stepper from "@/components/forms/Stepper";
 import Button from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/site";
@@ -191,27 +192,5 @@ function BookingForm({ pkg }) {
         {isSubmitting ? "Sending…" : "Send booking request"}
       </Button>
     </form>
-  );
-}
-
-function Stepper({ label, hint, min, max, value, onChange, name }) {
-  const btn = "flex h-10 w-10 items-center justify-center rounded-full border border-espresso/15 transition hover:border-terracotta hover:text-terracotta disabled:opacity-35 disabled:hover:border-espresso/15 disabled:hover:text-current";
-  return (
-    <div className="rounded-xl border border-espresso/15 bg-white/80 px-4 py-3">
-      <p className="text-sm font-medium" id={`${name}-label`}>
-        {label} <span className="font-normal text-ink-muted">· {hint}</span>
-      </p>
-      <div className="mt-2 flex items-center justify-between" role="group" aria-labelledby={`${name}-label`}>
-        <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`Fewer ${label.toLowerCase()}`}>
-          <Minus size={16} />
-        </button>
-        <span className="font-serif text-2xl lining-nums tabular-nums" aria-live="polite">
-          {value}
-        </span>
-        <button type="button" className={btn} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More ${label.toLowerCase()}`}>
-          <Plus size={16} />
-        </button>
-      </div>
-    </div>
   );
 }

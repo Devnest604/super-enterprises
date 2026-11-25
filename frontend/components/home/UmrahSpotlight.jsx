@@ -2,6 +2,7 @@ import { ArrowRight, Check, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import CallbackButton from "@/components/callback/CallbackButton";
 import ArchReveal from "@/components/motion/ArchReveal";
 import Reveal, { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
@@ -20,7 +21,7 @@ export default async function UmrahSpotlight() {
   const { items } = await searchPackages({ category: "umrah-hajj", sort: "price_asc", page_size: 3 });
 
   return (
-    <section className="grain relative overflow-hidden bg-espresso py-24 text-cream sm:py-32">
+    <section className="grain relative overflow-hidden bg-espresso py-20 text-cream sm:py-28">
       <div className="container-luxe grid items-center gap-16 lg:grid-cols-[1fr_1.05fr]">
         <Reveal className="relative mx-auto w-full max-w-md lg:max-w-none">
           <ArchReveal className="arch relative aspect-[4/5]">
@@ -76,9 +77,7 @@ export default async function UmrahSpotlight() {
 
           <Reveal className="mt-10 flex flex-wrap gap-4">
             <Button href="/packages/umrah-hajj">View all Umrah &amp; Hajj packages</Button>
-            <Button href="/services/umrah-hajj" variant="light">
-              How we help
-            </Button>
+            <CallbackButton variant="light">Talk to our Umrah desk</CallbackButton>
           </Reveal>
         </div>
       </div>

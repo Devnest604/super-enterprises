@@ -110,20 +110,19 @@ SERVICES = [
         "order": 7,
     },
     {
-        "slug": "umrah-hajj",
-        "title": "Umrah & Hajj",
-        "icon": "Moon",
-        "summary": "Carefully arranged Umrah and Hajj journeys with trusted hotels and transport in Saudi Arabia.",
-        "body": [
-            "For decades we have helped pilgrims from Udupi and the coast perform Umrah and Hajj with peace of mind.",
-            "Our long-standing relationships with hotels and transport providers in Makkah and Madinah let us tailor each group, from visas and flights to ziyarat.",
-        ],
-        "documents_required": ["Passport valid for at least 6 months", "Photographs", "Vaccination certificates as required", "Mahram details where applicable"],
-        "process_steps": ["Choose a package or ask for a custom plan", "Visa and document processing", "Pre-departure orientation", "Travel with our group coordinator"],
+        "slug": "train-tickets",
+        "title": "Train Tickets",
+        "icon": "TrainFront",
+        "summary": "Railway tickets across India, from Udupi on the Konkan line to anywhere in the country.",
+        "body": ["Tell us the route, date and class you prefer. We check availability and fares, book your seats and send you the ticket, and we help with changes and cancellations too."],
+        "documents_required": ["Passenger names, ages and gender", "Photo ID to carry on the journey"],
+        "process_steps": ["Share route, date and class", "We check availability and fares", "Receive your ticket"],
         "enquiry_fields": [
-            {"name": "pilgrimage", "label": "Pilgrimage", "type": "select", "required": True, "options": ["Umrah", "Hajj"]},
-            {"name": "travellers", "label": "Number of travellers", "type": "number", "required": True},
-            {"name": "month", "label": "Preferred month"},
+            {"name": "from", "label": "From", "required": True},
+            {"name": "to", "label": "To", "required": True},
+            {**COMMON_FIELDS_TRAVEL_DATE, "required": True},
+            {"name": "class", "label": "Class", "type": "select", "options": ["Sleeper", "AC 3 tier", "AC 2 tier", "AC first class", "AC chair car", "Any"]},
+            {"name": "passengers", "label": "Passengers", "type": "number", "required": True},
         ],
         "order": 8,
     },
@@ -535,16 +534,68 @@ for _pkg in PACKAGES:
     _pkg.update(details_for(_pkg))
 
 
-# Foreign-exchange board (rupees per unit). PLACEHOLDER rates: the agency sets
+# Foreign-exchange board (rupees for one unit). PLACEHOLDER rates: the agency sets
 # the real ones in the admin dashboard. scripts.seed only inserts missing
 # currencies, so it never overwrites rates an admin has set.
 CURRENCIES = [
-    {"code": "USD", "name": "US Dollar", "country": "United States", "symbol": "$", "buy": 87.20, "sell": 89.40},
-    {"code": "AED", "name": "UAE Dirham", "country": "United Arab Emirates", "symbol": "د.إ", "buy": 23.65, "sell": 24.45},
-    {"code": "SAR", "name": "Saudi Riyal", "country": "Saudi Arabia", "symbol": "﷼", "buy": 23.10, "sell": 23.95},
-    {"code": "EUR", "name": "Euro", "country": "Eurozone", "symbol": "€", "buy": 100.40, "sell": 103.90},
-    {"code": "GBP", "name": "British Pound", "country": "United Kingdom", "symbol": "£", "buy": 115.20, "sell": 119.60},
-    {"code": "SGD", "name": "Singapore Dollar", "country": "Singapore", "symbol": "S$", "buy": 66.40, "sell": 69.10},
+    {"code": "USD", "name": "US Dollar", "country": "United States", "symbol": "$", "rate": 88.3},
+    {"code": "AED", "name": "UAE Dirham", "country": "United Arab Emirates", "symbol": "د.إ", "rate": 24.05},
+    {"code": "SAR", "name": "Saudi Riyal", "country": "Saudi Arabia", "symbol": "﷼", "rate": 23.52},
+    {"code": "EUR", "name": "Euro", "country": "Eurozone", "symbol": "€", "rate": 102.15},
+    {"code": "GBP", "name": "British Pound", "country": "United Kingdom", "symbol": "£", "rate": 117.4},
+    {"code": "SGD", "name": "Singapore Dollar", "country": "Singapore", "symbol": "S$", "rate": 67.75},
 ]
 for _n, _c in enumerate(CURRENCIES):
     _c["order"] = _n
+
+
+# Travel guides for the home page box. PLACEHOLDER editorial content for the
+# agency to review: general advice only, no dates, prices or rules that change.
+# News updates are written by admins as things happen; none are seeded.
+ARTICLES = [
+    {
+        "slug": "packing-for-a-kerala-houseboat",
+        "kind": "guide",
+        "status": "published",
+        "title": "Packing for a Kerala houseboat night",
+        "summary": "Light cottons, a rain layer and a little patience: what to bring for a slow day on the backwaters.",
+        "place": "Kerala",
+        "image": unsplash("1602216056096-3b40cc0c9944"),
+        "body": [
+            "A houseboat day is unhurried. You board around midday, drift through canals and paddy fields, eat a Kerala lunch cooked on board and moor for the night by a quiet village.",
+            "Pack light cotton clothes and something with long sleeves for the evening, when mosquitoes come out near the water. A light rain jacket or umbrella is worth carrying in any season.",
+            "Keep a small day bag for the deck with sunscreen, sunglasses, a hat, a power bank and any medicines. Boats have charging points, but power can be limited at night.",
+            "Tell us about food preferences when you book. The crew cooks fresh on board and is happy to adjust spice levels or prepare vegetarian meals.",
+        ],
+    },
+    {
+        "slug": "first-umrah-checklist",
+        "kind": "guide",
+        "status": "published",
+        "title": "Your first Umrah: a checklist from our desk",
+        "summary": "Documents, clothing and small comforts we remind every first-time pilgrim about before they fly.",
+        "place": "Saudi Arabia",
+        "image": unsplash("1565552645632-d725f8bfc19a"),
+        "body": [
+            "Start with your passport. It should be valid for at least six months from your travel date, with blank pages. We check this, and the current visa rules, when you book.",
+            "Carry photocopies and phone photos of your passport, visa, tickets and hotel vouchers, and keep the originals in a pouch you wear close.",
+            "For men, two sets of ihram cloth and a belt; for women, comfortable loose clothing. Everyone needs well-worn walking sandals: you will walk a great deal between the hotel and the Haram.",
+            "Pack any regular medicines in your hand luggage with the prescription, plus a small kit for blisters and a refillable water bottle. Our group coordinator shares a full checklist at the pre-departure meeting.",
+        ],
+    },
+    {
+        "slug": "dubai-long-weekend",
+        "kind": "guide",
+        "status": "published",
+        "title": "Dubai in a long weekend",
+        "summary": "How to fit the old town, the desert and the skyline into four days without rushing.",
+        "place": "Dubai",
+        "image": unsplash("1512453979798-5ea266f8880c"),
+        "body": [
+            "Dubai is close enough from Mangaluru for a short break. Four days lets you see its three sides: the old creek, the modern skyline and the desert.",
+            "Spend a morning in the old quarter around the creek, crossing by abra boat to the spice and gold souks. Save the tall towers and the fountain show for an evening, when it is cooler.",
+            "A desert safari usually takes an afternoon and evening, with dune driving, sunset and dinner at a camp. Keep the last day for shopping or a beach.",
+            "Visa rules for Indian passport holders change from time to time, so we confirm the current process for you when you book.",
+        ],
+    },
+]

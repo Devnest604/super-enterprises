@@ -4,11 +4,11 @@ from typing import Annotated, Literal
 from beanie import Document, Indexed
 from pydantic import EmailStr, Field
 
-LeadType = Literal["contact", "callback", "service_enquiry"]
+LeadType = Literal["contact", "callback", "service_enquiry", "trip_request"]
 
 
 class Lead(Document):
-    """Every no-login enquiry: contact form, callback request, service enquiry."""
+    """Every no-login enquiry: contact form, callback request, service enquiry, custom trip request."""
 
     type: Annotated[LeadType, Indexed()]
     name: str

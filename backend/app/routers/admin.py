@@ -13,8 +13,9 @@ from pymongo.errors import DuplicateKeyError
 
 from app.config import get_settings
 from app.deps import require_admin
-from app.models import Booking, Currency, Lead, Package, Review, User
+from app.models import Article, Booking, Currency, Lead, OfferBanner, Package, Review, User
 from app.routers.bookings import today_ist
+from app.routers.content import offer_is_showing
 from app.routers.reviews import refresh_rating
 from app.schemas.admin import (
     AdminBookingOut,
@@ -24,6 +25,7 @@ from app.schemas.admin import (
     PackageIn,
     PackageStatusIn,
 )
+from app.schemas.content import ArticleIn, OfferBannerIn
 from app.schemas.currency import CurrencyBoardIn
 from app.schemas.review import AdminReviewOut, ReviewUpdateIn
 from app.services.email import booking_status_email, send_email
@@ -125,7 +127,7 @@ async def update_booking(booking_id: str, body: BookingUpdateIn, tasks: Backgrou
 
 @router.get("/leads")
 async def list_leads(
-    type: Literal["contact", "callback", "service_enquiry"] | None = None,
+    type: Literal["contact", "callback", "service_enquiry", "trip_request"] | None = None,
     status: Literal["new", "contacted", "closed"] | None = None,
     q: str | None = Query(None, max_length=80),
     page: int = Query(1, ge=1),
@@ -262,7 +264,7 @@ async def list_currencies():
 
 @router.put("/currencies")
 async def save_currencies(body: CurrencyBoardIn):
-    """Replace the board. A row's `updated_at` moves only when its rates change,
+    """Replace the board. A row's `updated_at` moves only when its rate changes,
     so the public page can say when each rate was last set."""
     existing = {c.code: c for c in await Currency.find_all().to_list()}
     now = datetime.now(timezone.utc)
@@ -271,7 +273,7 @@ async def save_currencies(body: CurrencyBoardIn):
         if doc is None:
             await Currency(**row.model_dump(), order=order, updated_at=now).insert()
             continue
-        if (doc.buy, doc.sell) != (row.buy, row.sell):
+        if doc.rate != row.rate:
             doc.updated_at = now
         for key, value in row.model_dump().items():
             setattr(doc, key, value)
@@ -280,6 +282,90 @@ async def save_currencies(body: CurrencyBoardIn):
     for doc in existing.values():
         await doc.delete()
     return await list_currencies()
+
+
+# ---- Offer strip --------------------------------------------------------------
+
+def _offer_out(o: OfferBanner) -> dict:
+    return {**o.model_dump(exclude={"id", "revision_id"}), "showing": offer_is_showing(o)}
+
+
+@router.get("/offer-banner")
+async def get_offer_banner():
+    return _offer_out(await OfferBanner.find_one() or OfferBanner())
+
+
+@router.put("/offer-banner")
+async def save_offer_banner(body: OfferBannerIn):
+    offer = await OfferBanner.find_one() or OfferBanner()
+    for key, value in body.model_dump().items():
+        setattr(offer, key, value)
+    offer.updated_at = datetime.now(timezone.utc)
+    await offer.save()
+    return _offer_out(offer)
+
+
+# ---- Travel guides and news -----------------------------------------------------
+
+def _article_out(a: Article) -> dict:
+    return {"id": str(a.id), **a.model_dump(exclude={"id", "revision_id"})}
+
+
+@router.get("/articles")
+async def list_articles(kind: Literal["guide", "news"] | None = None, q: str | None = Query(None, max_length=80)):
+    filt = _search(q, ["title", "place", "slug"])
+    if kind:
+        filt["kind"] = kind
+    rows = await Article.find(filt).sort([("published_on", -1), ("created_at", -1)]).limit(500).to_list()
+    return [_article_out(a) for a in rows]
+
+
+@router.get("/articles/{article_id}")
+async def get_article(article_id: str):
+    a = await Article.get(_oid(article_id))
+    if not a:
+        raise HTTPException(404, "Article not found")
+    return _article_out(a)
+
+
+def _article_fields(body: ArticleIn) -> dict:
+    data = body.model_dump()
+    data["published_on"] = data["published_on"] or today_ist()
+    return data
+
+
+@router.post("/articles", status_code=201)
+async def create_article(body: ArticleIn):
+    a = Article(**_article_fields(body))
+    try:
+        await a.insert()
+    except DuplicateKeyError:
+        raise HTTPException(409, "Another article already uses this slug") from None
+    return _article_out(a)
+
+
+@router.put("/articles/{article_id}")
+async def update_article(article_id: str, body: ArticleIn):
+    a = await Article.get(_oid(article_id))
+    if not a:
+        raise HTTPException(404, "Article not found")
+    for key, value in _article_fields(body).items():
+        setattr(a, key, value)
+    a.updated_at = datetime.now(timezone.utc)
+    try:
+        await a.save()
+    except DuplicateKeyError:
+        raise HTTPException(409, "Another article already uses this slug") from None
+    return _article_out(a)
+
+
+@router.delete("/articles/{article_id}", status_code=204)
+async def delete_article(article_id: str):
+    """Articles are not referenced by anything else, so they can be deleted."""
+    a = await Article.get(_oid(article_id))
+    if not a:
+        raise HTTPException(404, "Article not found")
+    await a.delete()
 
 
 # ---- Users --------------------------------------------------------------------

@@ -44,7 +44,7 @@ export const SERVICES_NAV = [
   { slug: "visa-assistance", title: "Visa Assistance", icon: "Stamp" },
   { slug: "certificate-attestation", title: "Certificate Attestation", icon: "FileCheck2" },
   { slug: "bus-tickets", title: "Bus Tickets", icon: "Bus" },
-  { slug: "umrah-hajj", title: "Umrah & Hajj", icon: "Moon" },
+  { slug: "train-tickets", title: "Train Tickets", icon: "TrainFront" },
   { slug: "tourist-car-rental", title: "Tourist Car Rental", icon: "Car" },
 ];
 
@@ -69,7 +69,7 @@ export const NAV = [
       { href: "/services", label: "All services", icon: "LayoutGrid" },
     ],
   },
-  { href: "/currency-exchange", label: "Currency Exchange" },
+  { href: "/currency-exchange", label: "Forex" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

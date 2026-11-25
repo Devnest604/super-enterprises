@@ -219,7 +219,7 @@ def review_alert_email(r, url: str) -> tuple[str, str, str]:
 
 
 def lead_alert_email(lead) -> tuple[str, str, str]:
-    labels = {"contact": "Contact message", "callback": "Callback request", "service_enquiry": "Service enquiry"}
+    labels = {"contact": "Contact message", "callback": "Callback request", "service_enquiry": "Service enquiry", "trip_request": "Trip request"}
     heading = f"New {labels.get(lead.type, 'enquiry').lower()}"
     rows = [("Name", lead.name), ("Phone", lead.phone)]
     for key, label in (

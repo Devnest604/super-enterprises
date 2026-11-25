@@ -29,3 +29,17 @@ export async function refreshCurrencyPage() {
   updateTag("currencies");
   return true;
 }
+
+/** After the offer strip is saved: every page shows the change at once. */
+export async function refreshOfferStrip() {
+  if (!(await callerIsAdmin())) return false;
+  updateTag("offer");
+  return true;
+}
+
+/** After a guide or news update is saved or deleted. */
+export async function refreshArticles() {
+  if (!(await callerIsAdmin())) return false;
+  updateTag("articles");
+  return true;
+}

@@ -14,7 +14,7 @@ export default function Testimonials({ items }) {
   const go = (d) => setI((i + d + items.length) % items.length);
 
   return (
-    <section className="py-24 sm:py-32" aria-roledescription="carousel" aria-label="Traveller testimonials">
+    <section className="py-20 sm:py-28" aria-roledescription="carousel" aria-label="Traveller testimonials">
       <div className="container-luxe max-w-4xl text-center">
         <p className="eyebrow">Words from our travellers</p>
         <Quote size={40} className="mx-auto mt-8 text-brass" strokeWidth={1.2} />

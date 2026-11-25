@@ -7,7 +7,7 @@ from app.models import Currency
 
 router = APIRouter(prefix="/currencies", tags=["currencies"])
 
-PUBLIC_FIELDS = {"code", "name", "country", "symbol", "buy", "sell", "updated_at"}
+PUBLIC_FIELDS = {"code", "name", "country", "symbol", "rate", "updated_at"}
 
 
 @router.get("")

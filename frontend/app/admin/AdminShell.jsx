@@ -14,6 +14,8 @@ const TABS = [
   { href: "/admin/leads", label: "Enquiries" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/packages", label: "Packages" },
+  { href: "/admin/articles", label: "Guides & news" },
+  { href: "/admin/offer", label: "Offer strip" },
   { href: "/admin/currency", label: "Currency rates" },
   { href: "/admin/users", label: "Users" },
 ];

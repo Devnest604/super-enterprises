@@ -11,7 +11,7 @@ import { dateTime, ListState, Panel, useAdminData } from "@/components/admin/ui"
 import Button from "@/components/ui/Button";
 import { api } from "@/lib/api";
 
-const BLANK = { code: "", name: "", country: "", symbol: "", buy: "", sell: "", active: true };
+const BLANK = { code: "", name: "", country: "", symbol: "", rate: "", active: true };
 const cell = `${inputClass} mt-0 px-3 py-2.5`;
 
 export default function Page() {
@@ -42,7 +42,7 @@ function RateBoard({ rows }) {
     setMessage(null);
     try {
       const body = {
-        currencies: currencies.map((c) => ({ ...c, code: c.code.trim(), buy: Number(c.buy), sell: Number(c.sell) })),
+        currencies: currencies.map((c) => ({ ...c, code: c.code.trim(), rate: Number(c.rate) })),
       };
       const next = await api("/admin/currencies", { method: "PUT", body });
       setSaved(next);
@@ -71,23 +71,19 @@ function RateBoard({ rows }) {
         }
       >
         <p className="max-w-3xl text-sm text-ink-muted">
-          Rates are in rupees for one unit. <strong className="text-espresso">We buy</strong> is what you pay a customer
-          who sells you currency; <strong className="text-espresso">We sell</strong> is what a customer pays you. The
-          converter uses the selling rate for rupees to foreign currency and the buying rate the other way. Hidden rows
-          stay here but are not shown on the website. The order here is the order on the page.
+          Each rate is the price of one unit in rupees, shown on the currency page and used by its converter in both
+          directions. Hidden rows stay here but are not shown on the website. The order here is the order on the page.
         </p>
 
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[56rem] text-left text-sm">
+          <table className="w-full min-w-[46rem] text-left text-sm">
             <thead className="text-xs uppercase tracking-[0.15em] text-ink-muted">
               <tr>
                 <th className="pb-3 pr-2 font-semibold">Code</th>
                 <th className="pb-3 pr-2 font-semibold">Name</th>
                 <th className="pb-3 pr-2 font-semibold">Country</th>
                 <th className="pb-3 pr-2 font-semibold">Symbol</th>
-                <th className="pb-3 pr-2 font-semibold">We buy (₹)</th>
-                <th className="pb-3 pr-2 font-semibold">We sell (₹)</th>
-                <th className="pb-3 pr-2 font-semibold">Margin</th>
+                <th className="pb-3 pr-2 font-semibold">Rate (₹)</th>
                 <th className="pb-3 font-semibold">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -96,9 +92,6 @@ function RateBoard({ rows }) {
             <tbody className="divide-y divide-espresso/8">
               {fields.map((f, i) => {
                 const row = live?.[i] ?? f;
-                const buy = Number(row.buy);
-                const sell = Number(row.sell);
-                const margin = buy > 0 && sell > 0 ? ((sell - buy) / buy) * 100 : null;
                 const when = updatedAt(row.code);
                 return (
                   <tr key={f.id} className={`align-top transition-opacity ${row.active ? "" : "opacity-50"}`}>
@@ -139,28 +132,13 @@ function RateBoard({ rows }) {
                     </td>
                     <td className="py-3 pr-2">
                       <input
-                        aria-label="We buy, rupees"
+                        aria-label="Rate in rupees"
                         type="number"
                         step="0.01"
                         min="0"
-                        className={`${cell} w-28 lining-nums`}
-                        {...register(`currencies.${i}.buy`)}
+                        className={`${cell} w-32 lining-nums`}
+                        {...register(`currencies.${i}.rate`)}
                       />
-                    </td>
-                    <td className="py-3 pr-2">
-                      <input
-                        aria-label="We sell, rupees"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        className={`${cell} w-28 lining-nums`}
-                        {...register(`currencies.${i}.sell`)}
-                      />
-                    </td>
-                    <td
-                      className={`py-5 pr-2 lining-nums ${margin !== null && margin < 0 ? "font-semibold text-terracotta" : "text-ink-muted"}`}
-                    >
-                      {margin === null ? "–" : `${margin.toFixed(1)}%`}
                     </td>
                     <td className="py-3">
                       <div className="flex gap-1">

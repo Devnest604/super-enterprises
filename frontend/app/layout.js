@@ -1,10 +1,12 @@
 import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Suspense } from "react";
 
 import AuthProvider from "@/components/auth/AuthProvider";
 import SignInNudge from "@/components/auth/SignInNudge";
 import CallbackProvider from "@/components/callback/CallbackProvider";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import Offer from "@/components/layout/Offer";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import MotionProvider from "@/components/motion/MotionProvider";
 import SmoothScroll from "@/components/providers/SmoothScroll";
@@ -56,6 +58,10 @@ export default function RootLayout({ children }) {
           <AuthProvider>
             <CallbackProvider>
               <SmoothScroll />
+              {/* The offer comes from the API; Suspense keeps the rest of the shell static if it is not cached. */}
+              <Suspense fallback={null}>
+                <Offer />
+              </Suspense>
               <Header />
               <main id="main" className="flex-1">
                 {children}

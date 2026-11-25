@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import CallbackButton from "@/components/callback/CallbackButton";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
+import TripBand from "@/components/trip/TripBand";
 import PageHeader from "@/components/ui/PageHeader";
 import { getDestinations, searchPackages } from "@/lib/data";
 
@@ -33,6 +34,7 @@ export default function PackagesListing({ searchParams, category, header }) {
           </div>
         </div>
       </section>
+      <TripBand className="pb-20 sm:pb-28" />
     </>
   );
 }
@@ -67,7 +69,7 @@ async function Results({ searchParams, category }) {
           <CallbackButton className="mt-8">Plan a custom trip</CallbackButton>
         </div>
       ) : (
-        <Stagger key={JSON.stringify(api)} className="grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
+        <Stagger key={JSON.stringify(api)} className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((p, i) => (
             <StaggerItem key={p.slug}>
               <PackageCard pkg={p} priority={i < 3} />
@@ -109,7 +111,7 @@ function Pagination({ search, page, pages }) {
 
 function GridSkeleton() {
   return (
-    <div className="grid gap-7 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="overflow-hidden rounded-[1.75rem] bg-white/60 ring-1 ring-espresso/8">
           <div className="aspect-[4/3] animate-pulse bg-sand/70" />

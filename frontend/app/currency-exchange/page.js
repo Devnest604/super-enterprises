@@ -36,11 +36,11 @@ export default async function CurrencyExchangePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Currency exchange"
+        eyebrow="Forex"
         title="Foreign currency for your journey"
         intro="Buy dollars, dirhams, riyals and more before you fly, or change what is left when you come home, at the rates on our board."
         image={IMG.globe}
-        crumbs={[{ label: "Currency exchange" }]}
+        crumbs={[{ label: "Forex" }]}
       />
 
       <section className="container-luxe relative z-10 -mt-10 pb-20 sm:-mt-14 sm:pb-24">

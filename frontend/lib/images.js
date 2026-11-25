@@ -28,6 +28,7 @@ export const IMG = {
   globe: u("1521295121783-8a321d551ad2"),
   signing: u("1450101499163-c8848c66ca85"),
   bus: u("1544620347-c4fd4a3d5957"),
+  train: u("1592844002373-a55ecd7af140"),
   taxi: u("1556122071-e404eaedb77f"),
   travelPlanning: u("1503221043305-f7498f8b7888"),
   travelFlatlay: u("1488646953014-85cb44e25828"),

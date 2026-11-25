@@ -50,9 +50,9 @@ function Tween({ value }) {
 }
 
 /**
- * Converter and rate board. `mode` is what the customer does: "buy" foreign
- * currency with rupees (our selling rate) or "sell" it back for rupees (our
- * buying rate). Rates come from the admin's board, in rupees per unit.
+ * Converter and rate board. One rate per currency (rupees for one unit, set by
+ * an admin), used both ways: `mode` "buy" converts rupees to the foreign
+ * currency, "sell" converts it back to rupees.
  */
 export default function CurrencyExchange({ currencies }) {
   const [code, setCode] = useState(currencies[0]?.code);
@@ -65,7 +65,7 @@ export default function CurrencyExchange({ currencies }) {
   if (!cur) return <EmptyBoard />;
 
   const buying = mode === "buy";
-  const rate = buying ? cur.sell : cur.buy;
+  const rate = cur.rate;
   const value = Number(amount) || 0;
   const result = buying ? value / rate : value * rate;
   const from = buying ? INR : cur;
@@ -85,8 +85,8 @@ export default function CurrencyExchange({ currencies }) {
   };
 
   const waText = buying
-    ? `Hello Super Enterprises, I would like to buy ${fmt(result)} ${cur.code} (about ${rupees(value)} at ${rupees(rate)} per ${cur.code}). Is it available?`
-    : `Hello Super Enterprises, I would like to sell ${fmt(value)} ${cur.code} (about ${rupees(result)} at ${rupees(rate)} per ${cur.code}).`;
+    ? `Hello Super Enterprises, I would like ${fmt(result)} ${cur.code} for about ${rupees(value)} (at ${rupees(rate)} per ${cur.code}). Is it available?`
+    : `Hello Super Enterprises, I would like to change ${fmt(value)} ${cur.code} to rupees (about ${rupees(result)} at ${rupees(rate)} per ${cur.code}).`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
@@ -102,12 +102,12 @@ export default function CurrencyExchange({ currencies }) {
           </h2>
           <div
             role="radiogroup"
-            aria-label="What would you like to do?"
+            aria-label="Direction"
             className="relative flex rounded-full bg-sand/50 p-1 text-sm font-semibold"
           >
             {[
-              ["buy", "Buy currency"],
-              ["sell", "Sell currency"],
+              ["buy", `₹ to ${cur.code}`],
+              ["sell", `${cur.code} to ₹`],
             ].map(([m, label]) => (
               <button
                 key={m}
@@ -156,7 +156,7 @@ export default function CurrencyExchange({ currencies }) {
               transition={{ duration: 0.5, ease: EASE }}
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
-              aria-label={buying ? "Switch to selling currency for rupees" : "Switch to buying currency with rupees"}
+              aria-label={buying ? `Convert ${cur.code} to rupees instead` : `Convert rupees to ${cur.code} instead`}
               className="flex h-12 w-12 items-center justify-center rounded-full bg-terracotta text-cream shadow-[0_12px_24px_-10px_rgba(181,86,47,0.8)] ring-4 ring-white"
             >
               <ArrowDownUp size={20} />
@@ -176,8 +176,8 @@ export default function CurrencyExchange({ currencies }) {
         </div>
 
         <p className="mt-5 text-sm text-ink-muted">
-          1 {cur.code} = <span className="font-semibold text-espresso lining-nums">{rupees(rate)}</span>, our{" "}
-          {buying ? "selling" : "buying"} rate.
+          1 {cur.code} = <span className="font-semibold text-espresso lining-nums">{rupees(rate)}</span> at today&rsquo;s
+          rate.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Quick amounts">
@@ -251,10 +251,9 @@ export default function CurrencyExchange({ currencies }) {
         </h2>
         <p className="mt-2 text-sm text-sand/85">Last updated {shortDate(latest)}</p>
 
-        <div className="mt-8 grid grid-cols-[1fr_auto_auto] gap-x-5 border-b border-cream/12 pb-3 text-xs font-semibold text-sand/85 sm:gap-x-8">
+        <div className="mt-8 grid grid-cols-[1fr_auto] gap-x-5 border-b border-cream/12 pb-3 text-xs font-semibold text-sand/85">
           <span>Currency</span>
-          <span className="w-20 text-right">We buy</span>
-          <span className="w-20 text-right">We sell</span>
+          <span className="text-right">Rate (₹)</span>
         </div>
         <ul className="mt-2 space-y-1">
           {currencies.map((c) => {
@@ -265,8 +264,8 @@ export default function CurrencyExchange({ currencies }) {
                   type="button"
                   onClick={() => pickFromBoard(c)}
                   aria-pressed={on}
-                  aria-label={`${c.name}: we buy at ${rupees(c.buy)}, we sell at ${rupees(c.sell)}. Use in the converter.`}
-                  className="relative -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[1fr_auto_auto] items-center gap-x-5 rounded-2xl px-3 py-3.5 text-left transition-colors duration-300 hover:bg-cream/6 sm:gap-x-8"
+                  aria-label={`${c.name}: ${rupees(c.rate)}. Use in the converter.`}
+                  className="relative -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[1fr_auto] items-center gap-x-5 rounded-2xl px-3 py-3.5 text-left transition-colors duration-300 hover:bg-cream/6"
                 >
                   {on && (
                     <motion.span
@@ -286,17 +285,15 @@ export default function CurrencyExchange({ currencies }) {
                       <span className="block truncate text-sm text-sand/85">{c.name}</span>
                     </span>
                   </span>
-                  <span className="relative w-20 text-right lining-nums text-sand">{fmt(c.buy)}</span>
-                  <span className="relative w-20 text-right font-semibold lining-nums">{fmt(c.sell)}</span>
+                  <span className="relative text-right font-serif text-2xl lining-nums">{fmt(c.rate)}</span>
                 </button>
               </li>
             );
           })}
         </ul>
         <p className="mt-8 border-t border-cream/12 pt-5 text-sm leading-relaxed text-sand/85">
-          <strong className="font-semibold text-cream">We sell</strong> is what you pay for one unit when you buy
-          currency for your trip. <strong className="font-semibold text-cream">We buy</strong> is what we pay when you
-          bring currency back. Rates can move during the day; the desk confirms the final rate when you reserve.
+          Tap a currency to use it in the converter. Rates can move during the day; the desk confirms the final rate
+          when you reserve.
         </p>
       </section>
     </div>

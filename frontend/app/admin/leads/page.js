@@ -11,7 +11,7 @@ import { api } from "@/lib/api";
 import { whatsappLink } from "@/lib/site";
 
 const STATUS_FILTERS = [["new", "New"], ["contacted", "Contacted"], ["closed", "Closed"], ["", "All"]];
-const TYPE_FILTERS = [["", "All types"], ["callback", "Callbacks"], ["contact", "Contact form"], ["service_enquiry", "Service enquiries"]];
+const TYPE_FILTERS = [["", "All types"], ["callback", "Callbacks"], ["contact", "Contact form"], ["service_enquiry", "Service enquiries"], ["trip_request", "Trip requests"]];
 const DETAIL_KEYS = [
   ["preferred_time", "Best time"],
   ["preferred_contact", "Prefers"],

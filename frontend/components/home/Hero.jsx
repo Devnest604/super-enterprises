@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { EASE } from "@/components/motion/Reveal";
 
+import AssistRow from "./AssistRow";
 import HeroSearch from "./HeroSearch";
 import { HERO_SLIDES } from "@/lib/images";
 import { SITE } from "@/lib/site";
@@ -93,6 +94,7 @@ export default function Hero({ destinations }) {
           transition={{ duration: 1, ease: EASE, delay: 1.3 }}
         >
           <HeroSearch destinations={destinations} />
+          <AssistRow />
         </motion.div>
 
         <div className="mt-10 flex items-center justify-between gap-6">

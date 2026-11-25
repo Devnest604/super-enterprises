@@ -9,7 +9,7 @@ import { DESTINATION_TILES } from "@/lib/images";
 export default function DestinationStrip() {
   const tiles = [...DESTINATION_TILES, ...DESTINATION_TILES];
   return (
-    <section className="overflow-hidden bg-sand/50 py-24 sm:py-28">
+    <section className="overflow-hidden bg-sand/50 py-20 sm:py-28">
       <div className="container-luxe">
         <SectionHeading
           align="center"
