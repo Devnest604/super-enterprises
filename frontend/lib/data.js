@@ -71,6 +71,13 @@ export async function getService(slug) {
   return safe(get(`/services/${encodeURIComponent(slug)}`), null, "hours");
 }
 
+/** The agency's foreign-exchange board (rupees per unit), edited at /admin/currency. */
+export async function getCurrencies() {
+  "use cache";
+  cacheTag("currencies");
+  return safe(get("/currencies"), [], "minutes");
+}
+
 // Reviews change when an admin approves one, which also refreshes the
 // "packages" tag (app/admin/actions.js), so they share it.
 export async function getPackageReviews(slug) {

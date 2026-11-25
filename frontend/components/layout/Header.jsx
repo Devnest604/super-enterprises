@@ -139,10 +139,10 @@ function ScrollProgress() {
 
 function NavItem({ item, pathname }) {
   const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-  const base = "relative px-4 py-2 text-[0.92rem] font-medium transition-colors duration-300";
+  const base = "relative whitespace-nowrap px-3 py-2 text-[0.92rem] xl:px-4 font-medium transition-colors duration-300";
   const underline = (
     <span
-      className={`absolute inset-x-4 -bottom-0.5 h-px origin-left bg-current transition-transform duration-500 ease-luxe ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
+      className={`absolute inset-x-3 xl:inset-x-4 -bottom-0.5 h-px origin-left bg-current transition-transform duration-500 ease-luxe ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
     />
   );
 

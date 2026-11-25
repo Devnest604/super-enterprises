@@ -8,6 +8,7 @@ const STATIC = [
   ["/packages/india", 0.9, "daily"],
   ["/packages/international", 0.9, "daily"],
   ["/services", 0.8, "monthly"],
+  ["/currency-exchange", 0.7, "daily"],
   ["/about", 0.6, "yearly"],
   ["/contact", 0.7, "yearly"],
   ["/privacy", 0.2, "yearly"],

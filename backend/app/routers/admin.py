@@ -13,7 +13,7 @@ from pymongo.errors import DuplicateKeyError
 
 from app.config import get_settings
 from app.deps import require_admin
-from app.models import Booking, Lead, Package, Review, User
+from app.models import Booking, Currency, Lead, Package, Review, User
 from app.routers.bookings import today_ist
 from app.routers.reviews import refresh_rating
 from app.schemas.admin import (
@@ -24,6 +24,7 @@ from app.schemas.admin import (
     PackageIn,
     PackageStatusIn,
 )
+from app.schemas.currency import CurrencyBoardIn
 from app.schemas.review import AdminReviewOut, ReviewUpdateIn
 from app.services.email import booking_status_email, send_email
 
@@ -245,6 +246,40 @@ async def update_review(review_id: str, body: ReviewUpdateIn):
     if status_changed:
         await refresh_rating(review.package_id)
     return AdminReviewOut.of(review)
+
+
+# ---- Currency exchange --------------------------------------------------------
+
+def _currency_out(c: Currency) -> dict:
+    return c.model_dump(exclude={"id", "revision_id"})
+
+
+@router.get("/currencies")
+async def list_currencies():
+    """Every row of the rate board, hidden ones included, in display order."""
+    return [_currency_out(c) for c in await Currency.find_all().sort("order").to_list()]
+
+
+@router.put("/currencies")
+async def save_currencies(body: CurrencyBoardIn):
+    """Replace the board. A row's `updated_at` moves only when its rates change,
+    so the public page can say when each rate was last set."""
+    existing = {c.code: c for c in await Currency.find_all().to_list()}
+    now = datetime.now(timezone.utc)
+    for order, row in enumerate(body.currencies):
+        doc = existing.pop(row.code, None)
+        if doc is None:
+            await Currency(**row.model_dump(), order=order, updated_at=now).insert()
+            continue
+        if (doc.buy, doc.sell) != (row.buy, row.sell):
+            doc.updated_at = now
+        for key, value in row.model_dump().items():
+            setattr(doc, key, value)
+        doc.order = order
+        await doc.save()
+    for doc in existing.values():
+        await doc.delete()
+    return await list_currencies()
 
 
 # ---- Users --------------------------------------------------------------------

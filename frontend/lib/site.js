@@ -69,6 +69,7 @@ export const NAV = [
       { href: "/services", label: "All services", icon: "LayoutGrid" },
     ],
   },
+  { href: "/currency-exchange", label: "Currency Exchange" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

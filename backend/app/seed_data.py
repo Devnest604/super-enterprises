@@ -533,3 +533,18 @@ from app.seed_details import details_for  # noqa: E402
 
 for _pkg in PACKAGES:
     _pkg.update(details_for(_pkg))
+
+
+# Foreign-exchange board (rupees per unit). PLACEHOLDER rates: the agency sets
+# the real ones in the admin dashboard. scripts.seed only inserts missing
+# currencies, so it never overwrites rates an admin has set.
+CURRENCIES = [
+    {"code": "USD", "name": "US Dollar", "country": "United States", "symbol": "$", "buy": 87.20, "sell": 89.40},
+    {"code": "AED", "name": "UAE Dirham", "country": "United Arab Emirates", "symbol": "د.إ", "buy": 23.65, "sell": 24.45},
+    {"code": "SAR", "name": "Saudi Riyal", "country": "Saudi Arabia", "symbol": "﷼", "buy": 23.10, "sell": 23.95},
+    {"code": "EUR", "name": "Euro", "country": "Eurozone", "symbol": "€", "buy": 100.40, "sell": 103.90},
+    {"code": "GBP", "name": "British Pound", "country": "United Kingdom", "symbol": "£", "buy": 115.20, "sell": 119.60},
+    {"code": "SGD", "name": "Singapore Dollar", "country": "Singapore", "symbol": "S$", "buy": 66.40, "sell": 69.10},
+]
+for _n, _c in enumerate(CURRENCIES):
+    _c["order"] = _n
