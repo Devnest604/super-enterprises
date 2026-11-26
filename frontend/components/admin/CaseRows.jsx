@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { DueLabel } from "./CasePanel";
+import { CASE_STATUS, DueLabel } from "./CasePanel";
 import { LEAD_TYPES } from "./leads";
-import { dateTime } from "./ui";
+import { Badge, dateTime } from "./ui";
 
 const caseHref = (r) =>
   r.kind === "bookings" ? "/admin/bookings" : r.type === "callback" ? "/admin/callbacks" : "/admin/enquiries";
@@ -37,5 +37,53 @@ export default function CaseRows({ rows, empty, due = false }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The same cases as a table: customer, what it is, who has it, when to call back, status. */
+export function CaseTable({ rows, empty }) {
+  if (!rows.length) return <p className="text-sm text-slate-500">{empty}</p>;
+  return (
+    <div className="-mx-5 overflow-x-auto sm:-mx-6">
+      <table className="w-full min-w-[40rem] text-sm">
+        <thead className="text-left text-slate-500">
+          <tr className="border-b border-slate-200">
+            <th className="px-5 pb-3 font-medium sm:pl-6">Customer</th>
+            <th className="px-3 pb-3 font-medium">Request</th>
+            <th className="px-3 pb-3 font-medium">Handled by</th>
+            <th className="px-3 pb-3 font-medium">Call back</th>
+            <th className="px-5 pb-3 font-medium sm:pr-6">Status</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">
+          {rows.map((r) => {
+            const s = CASE_STATUS[r.status] ?? CASE_STATUS.pending;
+            return (
+              <tr key={`${r.kind}-${r.id}`} className="transition-colors hover:bg-slate-50">
+                <td className="px-5 py-3.5 sm:pl-6">
+                  <Link href={caseHref(r)} className="font-medium text-slate-900 hover:text-blue-700">
+                    {r.name}
+                  </Link>
+                  <span className="block text-xs text-slate-500">{r.phone}</span>
+                </td>
+                <td className="max-w-[14rem] px-3 py-3.5">
+                  <span className="block text-slate-800">{caseLabel(r)}</span>
+                  {r.subject && <span className="block truncate text-xs text-slate-500">{r.subject}</span>}
+                </td>
+                <td className="px-3 py-3.5 text-slate-700">
+                  {r.assigned_name ?? <span className="text-slate-400">Not taken</span>}
+                </td>
+                <td className="px-3 py-3.5">
+                  <DueLabel due={r.due_at} />
+                </td>
+                <td className="px-5 py-3.5 sm:pr-6">
+                  <Badge className={s.className}>{s.label}</Badge>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

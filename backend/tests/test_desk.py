@@ -110,8 +110,21 @@ async def test_customer_history_roles_and_package_delete(client):
     r = await client.patch(f"{A}/bookings/{booking['id']}", json={"status": "confirmed"})
     assert r.status_code == 200 and r.json()["follow"]["notes"][-1]["by_name"] == "Ravi Kumar"
 
-    # Team roles: only admins, never their own, only verified accounts.
+    # Analytics: the callback from the same phone became a booking request, now confirmed.
     await sign_in(client, USER["email"])
+    stats = (await client.get(f"{A}/analytics", params={"days": 7})).json()
+    assert [s["value"] for s in stats["funnel"]] == [2, 1, 1]
+    assert stats["summary"]["requests"] == 3 and stats["summary"]["confirmed"] == 1
+    assert stats["summary"]["confirmed_value"] == booking["estimated_total"]
+    assert stats["previous"]["requests"] == 0
+    assert sum(s["requests"] for s in stats["series"]) == 3 and len(stats["series"]) == 7
+    assert [b["value"] for b in stats["backlog"]] == [3, 0, 0, 0]
+    assert sum(stats["bookings_by_category"].values()) == 1 and stats["top_destinations"][0]["count"] == 1
+    # Confirming is not a first contact (only a note is), so all three still await one.
+    assert stats["response"]["contacted"] == 0 and stats["response"]["not_contacted"] == 3
+    assert (await client.get(f"{A}/analytics", params={"days": 14})).status_code == 422
+
+    # Team roles: only admins, never their own, only verified accounts.
     me = await User.find_one({"email": USER["email"].lower()})
     staff = await User.find_one({"email": STAFF["email"]})
     assert (await client.patch(f"{A}/users/{me.id}/role", json={"role": "user"})).status_code == 409

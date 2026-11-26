@@ -10,9 +10,9 @@ import { whatsappLink } from "@/lib/site";
 import { Badge, dateTime, useAdminData } from "./ui";
 
 export const CASE_STATUS = {
-  pending: { label: "Pending", className: "bg-amber-100 text-amber-800" },
-  in_progress: { label: "In progress", className: "bg-blue-100 text-blue-800" },
-  closed: { label: "Closed", className: "bg-green-100 text-green-800" },
+  pending: { label: "Pending", className: "bg-amber-100 text-amber-800", color: "#eda100" },
+  in_progress: { label: "In progress", className: "bg-violet-100 text-violet-800", color: "#6250d6" },
+  closed: { label: "Closed", className: "bg-green-100 text-green-800", color: "#008300" },
 };
 export const CHANNELS = ["Phone call", "WhatsApp", "Email", "Office visit", "Other"];
 
