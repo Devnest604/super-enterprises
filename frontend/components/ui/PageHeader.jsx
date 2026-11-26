@@ -13,7 +13,7 @@ export default function PageHeader({ eyebrow, title, intro, image, imagePosition
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-espresso/70 via-espresso/40 to-espresso/90" />
       <div className="container-luxe pb-16 pt-36 sm:pb-20 sm:pt-44">
         {crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-6 text-xs uppercase tracking-[0.2em] text-sand/90">
+          <nav aria-label="Breadcrumb" className="mb-6 text-xs text-sand/90">
             <Link href="/" className="hover:text-cream">
               Home
             </Link>

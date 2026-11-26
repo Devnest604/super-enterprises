@@ -24,13 +24,13 @@ export default function AssistRow() {
           >
             <Link
               href={href}
-              className="group mx-0.5 flex items-center gap-2 rounded-xl px-3 py-2 text-[0.9rem] font-semibold transition duration-300 hover:bg-sand/60 hover:text-terracotta sm:px-3.5"
+              className="group mx-0.5 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 hover:bg-sand/60 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-terracotta sm:px-4"
             >
               <I
-                size={20}
-                strokeWidth={2.1}
+                size={16}
+                strokeWidth={1.75}
                 aria-hidden="true"
-                className="text-espresso transition duration-300 group-hover:-translate-y-px group-hover:text-terracotta"
+                className="text-ink-muted transition-colors duration-200 group-hover:text-terracotta"
               />
               {label}
             </Link>

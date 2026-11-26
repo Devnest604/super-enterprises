@@ -16,7 +16,7 @@ export default function Footer() {
             <Link href="/" className="group inline-flex text-cream" aria-label={`${SITE.name} home`}>
               <Logo markClassName="h-14 w-14" subtitleClassName="text-brass" />
             </Link>
-            <p className="eyebrow mt-5">Tours & Travels · Udupi · Since 1991</p>
+            <p className="eyebrow mt-5">Tours and travels in Udupi since 1991</p>
             <p className="mt-6 max-w-sm text-[0.95rem] leading-relaxed text-sand/90">
               {SITE.tagline}. Holidays across India and abroad, IATA-accredited air ticketing, visas,
               passports and pilgrimages, arranged personally for over three decades.
@@ -57,18 +57,18 @@ export default function Footer() {
               </span>
             </p>
             <p className="flex gap-3 text-[0.95rem] text-sand/90">
-              <Phone size={18} className="mt-1 shrink-0 text-brass" />
+              <Phone size={18} className="mt-2 shrink-0 text-brass" />
               <span>
                 {[...SITE.mobiles, ...SITE.landlines].map((n) => (
-                  <a key={n} href={`tel:${n.replace(/\s/g, "")}`} className="block hover:text-cream">
+                  <a key={n} href={`tel:${n.replace(/\s/g, "")}`} className="block py-1.5 transition-colors hover:text-cream">
                     {n}
                   </a>
                 ))}
               </span>
             </p>
             <p className="flex gap-3 text-[0.95rem] text-sand/90">
-              <Mail size={18} className="mt-1 shrink-0 text-brass" />
-              <a href={`mailto:${SITE.email}`} className="hover:text-cream">
+              <Mail size={18} className="mt-2 shrink-0 text-brass" />
+              <a href={`mailto:${SITE.email}`} className="min-w-0 break-all py-1.5 transition-colors hover:text-cream">
                 {SITE.email}
               </a>
             </p>

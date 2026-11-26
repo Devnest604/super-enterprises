@@ -26,7 +26,7 @@ export default async function WhyUs() {
             eyebrow="Why Super Enterprises"
             title={
               <>
-                The comfort of being <em className="text-terracotta">looked after</em>
+                The comfort of being looked after
               </>
             }
           />
@@ -62,7 +62,7 @@ function Stat({ value, label }) {
   return (
     <div className="px-2">
       <p className="font-serif text-4xl text-terracotta sm:text-5xl">{value}</p>
-      <p className="mt-1 text-xs uppercase tracking-[0.2em] text-ink-muted">{label}</p>
+      <p className="mt-1 text-xs text-ink-muted">{label}</p>
     </div>
   );
 }

@@ -196,7 +196,7 @@ function PackageLink({ item, n }) {
         <span className="block font-serif text-xl leading-tight transition-colors group-hover/item:text-terracotta">{item.label}</span>
         <span className="block truncate text-[0.82rem] text-ink-muted">{item.blurb}</span>
       </span>
-      <ArrowRight size={16} className="shrink-0 -translate-x-2 text-terracotta opacity-0 transition-all duration-500 ease-luxe group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+      <ArrowRight size={16} className="shrink-0 -translate-x-2 text-terracotta opacity-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 ease-luxe group-hover/item:translate-x-0 group-hover/item:opacity-100" />
     </Link>
   );
 }

@@ -40,9 +40,9 @@ export default function TripBand({ title = "Didn't find the right package?", cla
                 <li key={type}>
                   <Link
                     href={`/plan-my-trip?type=${type}`}
-                    className="group flex items-center gap-5 rounded-3xl bg-cream/[0.07] p-5 ring-1 ring-cream/12 transition duration-500 ease-luxe hover:-translate-y-0.5 hover:bg-cream/[0.12] hover:ring-brass/50"
+                    className="group flex items-center gap-5 rounded-3xl bg-cream/[0.07] p-5 ring-1 ring-cream/12 transition duration-500 ease-luxe hover:bg-cream/[0.12] hover:ring-brass/50"
                   >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-terracotta text-cream transition-transform duration-500 ease-luxe group-hover:scale-110">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-terracotta text-cream transition-transform duration-500 ease-luxe">
                       <I size={20} strokeWidth={1.7} />
                     </span>
                     <span className="min-w-0 flex-1">

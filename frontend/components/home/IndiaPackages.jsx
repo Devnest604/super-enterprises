@@ -16,7 +16,7 @@ export default async function IndiaPackages() {
             eyebrow="Holidays in India"
             title={
               <>
-                Curated journeys, <em className="text-terracotta">close to home</em>
+                Curated journeys, close to home
               </>
             }
             intro="Backwaters, mountains, palaces and beaches — handpicked stays, private drivers and itineraries paced for families."

@@ -10,7 +10,6 @@ import Offer from "@/components/layout/Offer";
 import SiteOnly from "@/components/layout/SiteOnly";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import MotionProvider from "@/components/motion/MotionProvider";
-import SmoothScroll from "@/components/providers/SmoothScroll";
 import { SITE_URL } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -59,7 +58,6 @@ export default function RootLayout({ children }) {
           <AuthProvider>
             <CallbackProvider>
               <SiteOnly>
-                <SmoothScroll />
                 {/* The offer comes from the API; Suspense keeps the rest of the shell static if it is not cached. */}
                 <Suspense fallback={null}>
                   <Offer />

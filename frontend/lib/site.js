@@ -4,7 +4,7 @@
 
 export const SITE = {
   name: "Super Enterprises",
-  tagline: "Your Trusted Travel Partner Since 1991",
+  tagline: "Your trusted travel partner since 1991",
   founded: 1991,
   // The family behind the agency: founded by Mr. U. Mohammed Aslam, now run by his son.
   founder: "Mr. U. Mohammed Aslam",

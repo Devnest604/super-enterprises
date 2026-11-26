@@ -36,7 +36,7 @@ export default async function UmrahSpotlight() {
           <Reveal>
             <p className="eyebrow">Pilgrimages</p>
             <h2 className="mt-4 text-4xl sm:text-5xl lg:text-6xl">
-              Umrah &amp; Hajj, <em className="text-brass">arranged with devotion</em>
+              Umrah &amp; Hajj, arranged with devotion
             </h2>
             <p className="mt-6 max-w-xl text-lg text-sand/90">
               For decades, pilgrims from Udupi and the coast have trusted us with the journey of a lifetime. We look

@@ -16,7 +16,7 @@ export default async function InternationalPackages() {
             eyebrow="International holidays"
             title={
               <>
-                Further afield, <em className="text-terracotta">just as looked after</em>
+                Further afield, just as looked after
               </>
             }
             intro="Dubai, Singapore, Bali, Thailand and Turkey, with flights, visas and hotels arranged by the same team."

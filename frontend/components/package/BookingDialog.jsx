@@ -174,7 +174,7 @@ function BookingForm({ pkg }) {
 
       <div className="mt-6 flex items-end justify-between gap-4 rounded-2xl bg-sand/60 px-5 py-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">Estimate</p>
+          <p className="text-xs text-ink-muted">Estimate</p>
           <p className="font-serif text-3xl leading-tight lining-nums">{formatPrice(pkg.price * (adults || 0))}</p>
         </div>
         <p className="max-w-[12rem] text-right text-xs text-ink-muted">For adults. Children&rsquo;s prices and the final total are confirmed by our team.</p>

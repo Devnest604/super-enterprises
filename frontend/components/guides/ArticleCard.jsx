@@ -57,7 +57,7 @@ export default function ArticleCard({ article: a, feature = false }) {
           alt=""
           fill
           sizes="(min-width: 1024px) 55vw, 100vw"
-          className="-z-20 object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-105"
+          className="-z-20 object-cover"
         />
         <div
           aria-hidden="true"
@@ -73,7 +73,7 @@ export default function ArticleCard({ article: a, feature = false }) {
           ) : (
             <ArrowUpRight
               size={16}
-              className="transition-transform duration-500 ease-luxe group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="transition-transform duration-500 ease-luxe group-hover:translate-x-0.5"
             />
           )}
         </span>
@@ -92,7 +92,7 @@ export default function ArticleCard({ article: a, feature = false }) {
           alt=""
           fill
           sizes="112px"
-          className="object-cover transition-transform duration-700 ease-luxe group-hover:scale-110"
+          className="object-cover"
         />
       </span>
       <span className="min-w-0 flex-1 py-1">

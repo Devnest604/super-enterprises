@@ -32,13 +32,13 @@ export default function Gallery({ images, title }) {
     <>
       <div className={`grid gap-3 ${side.length ? "md:grid-cols-[2fr_1fr]" : ""}`}>
         <button type="button" onClick={() => show(0)} className="group relative aspect-[16/10] overflow-hidden rounded-[2rem] md:aspect-auto md:h-[30rem]" aria-label={`Open photo 1 of ${images.length}`}>
-          <Image src={images[0]} alt={title} fill priority sizes="(min-width: 768px) 66vw, 100vw" className="object-cover transition-transform duration-[1.4s] ease-luxe group-hover:scale-105" />
+          <Image src={images[0]} alt={title} fill priority sizes="(min-width: 768px) 66vw, 100vw" className="object-cover" />
         </button>
         {side.length > 0 && (
           <div className={`hidden gap-3 md:grid ${side.length > 1 ? "grid-rows-2" : "grid-rows-1"}`}>
             {side.map((src, n) => (
               <button key={src} type="button" onClick={() => show(n + 1)} className="group relative overflow-hidden rounded-[1.5rem]" aria-label={`Open photo ${n + 2} of ${images.length}`}>
-                <Image src={src} alt="" fill sizes="33vw" className="object-cover transition-transform duration-[1.4s] ease-luxe group-hover:scale-105" />
+                <Image src={src} alt="" fill sizes="33vw" className="object-cover" />
                 {n === side.length - 1 && images.length > 1 && (
                   <span className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-cream/95 px-4 py-2 text-sm font-semibold">
                     <Images size={16} /> View all {images.length}

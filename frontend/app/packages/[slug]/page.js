@@ -98,7 +98,7 @@ async function PackageDetail({ params }) {
     <>
       <JsonLd data={tripJsonLd(pkg, reviews)} />
       <div className="container-luxe pb-16 pt-28 sm:pt-32">
-        <nav aria-label="Breadcrumb" className="mb-6 text-xs uppercase tracking-[0.2em] text-ink-muted">
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-ink-muted">
           <Link href="/packages" className="hover:text-terracotta">
             Packages
           </Link>
@@ -150,7 +150,7 @@ async function PackageDetail({ params }) {
 
               {services.length > 0 && (
                 <div className="mt-8 rounded-3xl bg-white/70 p-6 ring-1 ring-espresso/8">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">The price includes</p>
+                  <p className="text-xs font-semibold text-ink-muted">The price includes</p>
                   <ul className="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
                     {services.map(({ key, label, icon: I }) => (
                       <li key={key} className="flex flex-col items-center gap-2 text-center text-sm">
@@ -190,7 +190,7 @@ async function PackageDetail({ params }) {
                   {pkg.hotels.map((h, i) => (
                     <StaggerItem key={`${h.city}-${i}`} className="rounded-3xl bg-white/70 p-6 ring-1 ring-espresso/8">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                        <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
                           <MapPin size={13} className="text-terracotta" /> {h.city}
                         </p>
                         {h.nights ? (
@@ -241,7 +241,7 @@ async function PackageDetail({ params }) {
                   <dl className="grid gap-px overflow-hidden rounded-3xl bg-espresso/10 ring-1 ring-espresso/10 sm:grid-cols-2">
                     {facts.map(({ key, label }) => (
                       <div key={key} className="bg-cream p-6">
-                        <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-brass-deep">{label}</dt>
+                        <dt className="text-xs font-semibold text-brass-deep">{label}</dt>
                         <dd className="mt-2 leading-relaxed">{info[key]}</dd>
                       </div>
                     ))}
@@ -355,7 +355,7 @@ function List({ items = [], icon: I, iconClass, heading }) {
   if (!items.length) return null;
   return (
     <div>
-      {heading && <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">{heading}</p>}
+      {heading && <p className="mb-4 text-xs font-semibold text-ink-muted">{heading}</p>}
       <ul className="space-y-3">
         {items.map((t, i) => (
           <li key={i} className="flex gap-3">

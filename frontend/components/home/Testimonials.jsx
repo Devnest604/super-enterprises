@@ -27,7 +27,7 @@ export default function Testimonials({ items }) {
             transition={{ duration: 0.6, ease: EASE }}
           >
             <blockquote className={`mt-6 font-serif leading-snug ${t.quote.length > 220 ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>{t.quote}</blockquote>
-            <figcaption className="mt-8 text-sm uppercase tracking-[0.2em] text-ink-muted">
+            <figcaption className="mt-8 text-sm text-ink-muted">
               {t.name} · {t.trip}
             </figcaption>
           </motion.figure>

@@ -15,7 +15,7 @@ export default function PackageCard({ pkg, priority = false }) {
   const cities = pkg.cities ?? [];
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white/70 shadow-[0_1px_2px_rgba(43,33,27,0.05),0_12px_30px_-22px_rgba(43,33,27,0.35)] ring-1 ring-espresso/8 transition-all duration-700 ease-luxe hover:-translate-y-1 hover:bg-white hover:shadow-[0_2px_4px_rgba(43,33,27,0.06),0_34px_60px_-30px_rgba(43,33,27,0.5)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white/70 shadow-[0_1px_2px_rgba(43,33,27,0.05),0_12px_30px_-22px_rgba(43,33,27,0.35)] ring-1 ring-espresso/8 transition-[background-color,box-shadow] duration-200 hover:bg-white hover:shadow-[0_1px_2px_rgba(43,33,27,0.06),0_12px_28px_-16px_rgba(43,33,27,0.4)]">
       <Link href={href} className="relative block aspect-[16/11] overflow-hidden" tabIndex={-1} aria-hidden="true">
         {pkg.images?.[0] ? (
           <Image
@@ -24,7 +24,7 @@ export default function PackageCard({ pkg, priority = false }) {
             fill
             priority={priority}
             sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover transition-transform duration-[1.6s] ease-luxe group-hover:scale-110"
+            className="object-cover"
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-sand to-terracotta/40" />
@@ -47,7 +47,7 @@ export default function PackageCard({ pkg, priority = false }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-olive">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-olive">
           <MapPin size={13} /> {pkg.destination}
         </p>
         <h3 className="mt-1.5 text-[1.45rem] leading-tight">

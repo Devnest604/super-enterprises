@@ -157,7 +157,7 @@ export default function CurrencyExchange({ currencies }) {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               aria-label={buying ? `Convert ${cur.code} to rupees instead` : `Convert rupees to ${cur.code} instead`}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-terracotta text-cream shadow-[0_12px_24px_-10px_rgba(181,86,47,0.8)] ring-4 ring-white"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-terracotta text-cream shadow-[0_1px_2px_rgba(43,33,27,0.12),0_4px_12px_-4px_rgba(43,33,27,0.25)] ring-4 ring-white"
             >
               <ArrowDownUp size={20} />
             </motion.button>
@@ -187,7 +187,7 @@ export default function CurrencyExchange({ currencies }) {
               type="button"
               onClick={() => setAmount(String(q))}
               aria-pressed={value === q}
-              className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 transition duration-300 lining-nums ${value === q ? "bg-espresso text-cream ring-espresso" : "bg-white text-ink-muted ring-espresso/12 hover:-translate-y-0.5 hover:text-espresso hover:ring-espresso/30"}`}
+              className={`rounded-full px-4 py-2 text-sm font-semibold ring-1 transition duration-300 lining-nums ${value === q ? "bg-espresso text-cream ring-espresso" : "bg-white text-ink-muted ring-espresso/12 hover:text-espresso hover:ring-espresso/30"}`}
             >
               {from.symbol}
               {fmt(q, 0)}

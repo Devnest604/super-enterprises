@@ -38,7 +38,7 @@ export default function PackageFilters({ destinations, fixedCategory }) {
 
   const select =
     "w-full appearance-none rounded-xl border border-espresso/15 bg-white/70 px-4 py-3 text-[0.95rem] outline-none transition focus:border-terracotta";
-  const label = "mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted";
+  const label = "mb-1.5 block text-xs font-semibold text-ink-muted";
 
   return (
     <div aria-busy={pending}>

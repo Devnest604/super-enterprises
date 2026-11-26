@@ -27,11 +27,11 @@ export default function DestinationStrip() {
               tabIndex={i >= DESTINATION_TILES.length ? -1 : undefined}
               className="group arch relative block aspect-[3/4] w-60 shrink-0 sm:w-72"
             >
-              <Image src={t.img} alt="" fill sizes="300px" className="object-cover transition-transform duration-[1.4s] ease-luxe group-hover:scale-110" />
+              <Image src={t.img} alt="" fill sizes="300px" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/10 to-transparent" />
               <span className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-cream">
                 <span className="font-serif text-2xl leading-tight">{t.title}</span>
-                <ArrowUpRight size={20} className="shrink-0 transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                <ArrowUpRight size={20} className="shrink-0 transition-transform duration-500 group-hover:translate-x-1" />
               </span>
             </Link>
           ))}

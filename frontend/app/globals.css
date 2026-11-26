@@ -67,26 +67,23 @@
       padding-inline: 2.5rem;
     }
   }
-  /* Small label above a heading: deep brass on light backgrounds, brass on dark ones. */
+  /* Small label above a heading, in sentence case: deep brass on light backgrounds, brass on dark ones. */
   .eyebrow {
     font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
     color: var(--color-brass-deep);
   }
   :where(.bg-espresso, .text-cream) .eyebrow {
     color: var(--color-brass);
   }
 
-  /* Buttons. Every button lifts on hover, sinks when pressed, and carries a
-     warm shadow so it reads as something to press. Sizes are utilities from
-     components/ui/Button.jsx, so className utilities can still override. */
+  /* Buttons: a soft neutral shadow, a colour change on hover and a small press.
+     Sizes are utilities from components/ui/Button.jsx, so className utilities
+     can still override. */
   .btn {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -94,126 +91,64 @@
     white-space: nowrap;
     border-radius: 999px;
     font-weight: 600;
-    letter-spacing: 0.01em;
     transition:
-      transform 0.45s var(--ease-luxe),
-      box-shadow 0.45s var(--ease-luxe),
-      background-color 0.35s ease,
-      color 0.35s ease,
-      border-color 0.35s ease;
-  }
-  .btn:hover {
-    transform: translateY(-2px);
+      transform 0.12s ease-out,
+      box-shadow 0.2s ease-out,
+      background-color 0.2s ease-out,
+      color 0.2s ease-out,
+      border-color 0.2s ease-out;
   }
   .btn:active {
-    transform: translateY(0) scale(0.97);
-    transition-duration: 0.12s;
+    transform: scale(0.98);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 2px;
   }
   .btn:disabled {
     opacity: 0.6;
     pointer-events: none;
   }
-  .btn svg {
-    transition: transform 0.45s var(--ease-luxe);
-  }
-  .btn:hover .lucide-arrow-right,
-  .btn:hover .lucide-arrow-up-right,
-  .btn:hover .lucide-send {
-    transform: translateX(3px);
-  }
-  /* Fill that rises from the bottom on hover (outline and light buttons). */
-  .btn-outline::before,
-  .btn-light::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    transform: scaleY(0);
-    transform-origin: bottom;
-    transition: transform 0.5s var(--ease-luxe);
-  }
-  .btn-outline:hover::before,
-  .btn-light:hover::before {
-    transform: scaleY(1);
-  }
 
   .btn-primary {
     background-color: var(--color-terracotta);
     color: var(--color-cream);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      0 2px 4px rgb(94 40 16 / 0.18),
-      0 12px 24px -10px rgb(148 67 31 / 0.7);
+    box-shadow: 0 1px 2px rgb(43 33 27 / 0.12), 0 4px 12px -4px rgb(43 33 27 / 0.25);
   }
   .btn-primary:hover {
     background-color: var(--color-terracotta-deep);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      0 4px 8px rgb(94 40 16 / 0.2),
-      0 20px 36px -12px rgb(148 67 31 / 0.75);
-  }
-  /* A soft sheen passes across the primary button on hover. */
-  .btn-primary::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
-    transform: translateX(-110%);
-    transition: transform 0.9s var(--ease-luxe);
-  }
-  .btn-primary:hover::after {
-    transform: translateX(110%);
   }
 
   .btn-outline {
     border: 1px solid rgb(43 33 27 / 0.22);
     background-color: rgb(255 255 255 / 0.55);
     color: var(--color-espresso);
-    box-shadow:
-      0 1px 2px rgb(43 33 27 / 0.06),
-      0 8px 18px -12px rgb(43 33 27 / 0.4);
-  }
-  .btn-outline::before {
-    background-color: var(--color-espresso);
+    box-shadow: 0 1px 2px rgb(43 33 27 / 0.06);
   }
   .btn-outline:hover {
     border-color: var(--color-espresso);
+    background-color: var(--color-espresso);
     color: var(--color-cream);
-    box-shadow:
-      0 2px 4px rgb(43 33 27 / 0.1),
-      0 16px 28px -14px rgb(43 33 27 / 0.55);
   }
 
   .btn-light {
     border: 1px solid rgb(246 240 230 / 0.5);
-    background-color: rgb(43 33 27 / 0.12);
+    background-color: rgb(43 33 27 / 0.2);
     color: var(--color-cream);
-    backdrop-filter: blur(6px);
-    box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.55);
-  }
-  .btn-light::before {
-    background-color: var(--color-cream);
   }
   .btn-light:hover {
     border-color: var(--color-cream);
+    background-color: var(--color-cream);
     color: var(--color-espresso);
-    box-shadow: 0 18px 34px -14px rgb(0 0 0 / 0.6);
   }
 
   .btn-cream {
     background-color: var(--color-cream);
     color: var(--color-espresso);
-    box-shadow:
-      0 2px 4px rgb(43 33 27 / 0.15),
-      0 14px 28px -12px rgb(43 33 27 / 0.55);
+    box-shadow: 0 1px 2px rgb(43 33 27 / 0.12), 0 4px 12px -4px rgb(43 33 27 / 0.25);
   }
   .btn-cream:hover {
     background-color: #fff;
-    box-shadow:
-      0 4px 8px rgb(43 33 27 / 0.18),
-      0 22px 38px -14px rgb(43 33 27 / 0.6);
   }
 
   .btn-ghost {
@@ -279,19 +214,10 @@
     border-radius: var(--radius-arch);
     overflow: hidden;
   }
-  /* Subtle film grain for dark sections. */
+  /* Kept so existing markup still works; dark sections are plain now. */
   .grain {
     position: relative;
     isolation: isolate;
-  }
-  .grain::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.08;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
@@ -320,14 +246,6 @@
   }
 }
 
-/* Lenis smooth scroll */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -338,7 +256,6 @@ html.lenis body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .btn:hover,
   .btn:active {
     transform: none;
   }

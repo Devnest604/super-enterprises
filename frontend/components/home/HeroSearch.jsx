@@ -55,11 +55,11 @@ function Panel({ show, id, className = "", children }) {
       {show && (
         <motion.div
           id={id}
-          initial={{ opacity: 0, y: 10, scale: 0.97 }}
+          initial={{ opacity: 0, y: 6, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.35, ease: EASE }}
-          className={`absolute bottom-full left-0 z-40 mb-3 origin-bottom rounded-3xl border border-espresso/10 bg-cream p-3 text-espresso shadow-[0_2px_6px_rgba(43,33,27,0.1),0_30px_60px_-20px_rgba(43,33,27,0.55)] ${className}`}
+          className={`absolute left-0 z-40 max-md:right-0 max-md:top-full max-md:mt-2 max-md:w-auto max-md:origin-top md:bottom-full md:mb-3 md:origin-bottom rounded-3xl border border-espresso/10 bg-cream p-3 text-espresso shadow-[0_2px_6px_rgba(43,33,27,0.1),0_30px_60px_-20px_rgba(43,33,27,0.55)] ${className}`}
         >
           {children}
         </motion.div>
@@ -68,8 +68,8 @@ function Panel({ show, id, className = "", children }) {
   );
 }
 
-const fieldBox = "relative rounded-[1.4rem] transition-colors duration-300 md:rounded-full";
-const label = "block text-[0.65rem] font-bold uppercase tracking-[0.18em] text-brass-deep";
+const fieldBox = "min-w-0 rounded-[1.25rem] transition-colors duration-200 md:relative md:rounded-full";
+const label = "block text-xs font-semibold text-brass-deep";
 const trigger = "flex w-full items-center justify-between gap-2 py-1 text-left text-base text-espresso outline-none";
 
 /**
@@ -115,12 +115,12 @@ export default function HeroSearch({ destinations = [] }) {
       ref={ref}
       onSubmit={submit}
       role="search"
-      className="mt-10 grid max-w-5xl gap-1 rounded-[1.75rem] bg-cream/95 p-2 text-espresso shadow-2xl backdrop-blur md:grid-cols-[1.3fr_1fr_1.15fr_1fr_auto] md:rounded-full"
+      className="relative mt-8 grid max-w-5xl grid-cols-2 gap-1 rounded-[1.75rem] bg-cream/95 p-2 text-espresso shadow-[0_1px_2px_rgba(43,33,27,0.12),0_12px_32px_-12px_rgba(43,33,27,0.5)] md:mt-10 md:grid-cols-[1.3fr_1fr_1.15fr_1fr_auto] md:rounded-full"
     >
       {/* Where to: free text with destination suggestions */}
-      <div className={`${fieldBox} px-5 py-2.5 ${active("where")}`}>
+      <div className={`${fieldBox} col-span-2 px-4 py-2 md:col-span-1 md:px-5 md:py-2.5 ${active("where")}`}>
         <label className={label} htmlFor={`${ids.where}-input`}>
-          Where to?
+          Where to
         </label>
         <input
           id={`${ids.where}-input`}
@@ -164,7 +164,7 @@ export default function HeroSearch({ destinations = [] }) {
       </div>
 
       {/* Journey type */}
-      <div className={`${fieldBox} px-5 py-2.5 md:border-l md:border-espresso/10 ${active("journey")}`}>
+      <div className={`${fieldBox} px-4 py-2 md:border-l md:px-5 md:py-2.5 md:border-espresso/10 ${active("journey")}`}>
         <span className={label}>Journey</span>
         <button type="button" className={trigger} onClick={() => toggle("journey")} aria-expanded={open === "journey"} aria-controls={ids.journey}>
           <span className="truncate">{journey.label}</span>
@@ -188,7 +188,7 @@ export default function HeroSearch({ destinations = [] }) {
                 className={`group flex items-center gap-3 rounded-2xl p-2 pr-3 text-left transition-colors ${category === j.value ? "bg-white ring-1 ring-terracotta/40" : "hover:bg-white"}`}
               >
                 <span className="relative h-11 w-12 shrink-0 overflow-hidden rounded-xl">
-                  <Image src={IMG[j.image]} alt="" fill sizes="48px" className="object-cover transition-transform duration-700 ease-luxe group-hover:scale-110" />
+                  <Image src={IMG[j.image]} alt="" fill sizes="48px" className="object-cover transition-transform duration-700 ease-luxe" />
                 </span>
                 <span>
                   <span className="block font-serif text-lg leading-tight">{j.label}</span>
@@ -201,7 +201,7 @@ export default function HeroSearch({ destinations = [] }) {
       </div>
 
       {/* When: travel date + trip length */}
-      <div className={`${fieldBox} px-5 py-2.5 md:border-l md:border-espresso/10 ${active("when")}`}>
+      <div className={`${fieldBox} px-4 py-2 md:border-l md:px-5 md:py-2.5 md:border-espresso/10 ${active("when")}`}>
         <span className={label}>When &amp; how long</span>
         <button type="button" className={trigger} onClick={() => toggle("when")} aria-expanded={open === "when"} aria-controls={ids.when}>
           <span className={`truncate ${date || days ? "" : "text-ink-muted"}`}>{whenText}</span>
@@ -218,7 +218,7 @@ export default function HeroSearch({ destinations = [] }) {
                   type="button"
                   aria-pressed={days === d.value}
                   onClick={() => setDays(d.value)}
-                  className={`rounded-xl px-1 py-2 text-xs font-semibold transition-all duration-300 ${days === d.value ? "bg-espresso text-cream shadow-md" : "bg-white ring-1 ring-espresso/10 hover:ring-terracotta"}`}
+                  className={`rounded-xl px-1 py-2 text-xs font-semibold transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300 ${days === d.value ? "bg-espresso text-cream shadow-md" : "bg-white ring-1 ring-espresso/10 hover:ring-terracotta"}`}
                 >
                   {d.label}
                 </button>
@@ -237,7 +237,7 @@ export default function HeroSearch({ destinations = [] }) {
       </div>
 
       {/* Travellers */}
-      <div className={`${fieldBox} px-5 py-2.5 md:border-l md:border-espresso/10 ${active("who")}`}>
+      <div className={`${fieldBox} px-4 py-2 md:border-l md:px-5 md:py-2.5 md:border-espresso/10 ${active("who")}`}>
         <span className={label}>Travellers</span>
         <button type="button" className={trigger} onClick={() => toggle("who")} aria-expanded={open === "who"} aria-controls={ids.who}>
           <span className="truncate">{whoText}</span>
@@ -254,7 +254,7 @@ export default function HeroSearch({ destinations = [] }) {
         </Panel>
       </div>
 
-      <button type="submit" className={buttonClass({ size: "lg", className: "px-8" })}>
+      <button type="submit" className={buttonClass({ size: "lg", className: "px-6 md:px-8" })}>
         <Search size={18} /> Search
       </button>
     </form>
@@ -263,7 +263,7 @@ export default function HeroSearch({ destinations = [] }) {
 
 function Counter({ label: name, hint, value, min, max, onChange }) {
   const btn =
-    "flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-espresso/15 transition-all duration-300 hover:ring-terracotta hover:text-terracotta active:scale-90 disabled:opacity-35 disabled:pointer-events-none";
+    "flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-espresso/15 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300 hover:ring-terracotta hover:text-terracotta active:scale-90 disabled:opacity-35 disabled:pointer-events-none";
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl px-3 py-3">
       <span>
@@ -362,7 +362,7 @@ function Calendar({ value, onChange }) {
                   aria-pressed={selected}
                   aria-label={fmtDay(day)}
                   onClick={() => onChange(selected ? "" : day)}
-                  className={`h-9 rounded-full text-sm tabular-nums transition-all duration-200 ${
+                  className={`h-9 rounded-full text-sm tabular-nums transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-200 ${
                     selected ? "scale-105 bg-terracotta font-semibold text-cream shadow-md" : "hover:bg-white hover:ring-1 hover:ring-terracotta/40"
                   } disabled:text-espresso/25 disabled:hover:bg-transparent disabled:hover:ring-0`}
                 >

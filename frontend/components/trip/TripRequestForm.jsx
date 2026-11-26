@@ -167,7 +167,7 @@ function Chips({ options, value, onChange, label }) {
             type="button"
             aria-pressed={on}
             onClick={() => toggle(o)}
-            className={`rounded-full px-4 py-2 text-sm transition duration-300 ${on ? "bg-terracotta text-cream shadow-[0_8px_18px_-10px_rgba(181,86,47,0.9)]" : "bg-white ring-1 ring-espresso/15 hover:-translate-y-0.5 hover:ring-espresso/35"}`}
+            className={`rounded-full px-4 py-2 text-sm transition duration-300 ${on ? "bg-terracotta text-cream shadow-[0_1px_2px_rgba(43,33,27,0.12),0_4px_12px_-4px_rgba(43,33,27,0.25)]" : "bg-white ring-1 ring-espresso/15 hover:ring-espresso/35"}`}
           >
             {o}
           </button>

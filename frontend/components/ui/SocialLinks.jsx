@@ -24,11 +24,11 @@ export default function SocialLinks({ tone = "dark", className = "" }) {
             <path d={PATHS[name]} />
           </svg>
         );
-        const base = "flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-all duration-500 ease-luxe";
+        const base = "flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 ease-luxe";
         return (
           <li key={name}>
             {url ? (
-              <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${SITE.name} on ${name}`} className={`${base} ${ring} hover:-translate-y-0.5`}>
+              <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${SITE.name} on ${name}`} className={`${base} ${ring}`}>
                 {icon}
               </a>
             ) : (
