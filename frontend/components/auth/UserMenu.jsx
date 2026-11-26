@@ -43,7 +43,7 @@ export default function UserMenu({ overHero, mobile = false, onNavigate }) {
   if (mobile) {
     return (
       <div className="space-y-1 rounded-2xl bg-sand/50 p-3">
-        <p className="px-2 pb-1 text-xs uppercase tracking-[0.18em] text-ink-muted">Signed in as {user.name.split(" ")[0]}</p>
+        <p className="px-2 pb-1 text-xs text-ink-muted">Signed in as {user.name.split(" ")[0]}</p>
         {links.map(({ href, label, icon: I }) => (
           <Link key={href} href={href} onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-cream">
             <I size={16} /> {label}
@@ -70,7 +70,7 @@ export default function UserMenu({ overHero, mobile = false, onNavigate }) {
         <span className="hidden max-w-24 truncate xl:inline">{user.name.split(" ")[0]}</span>
         <ChevronDown size={14} className="transition-transform duration-300 group-hover:rotate-180" />
       </button>
-      <div className="invisible absolute right-0 top-full w-56 translate-y-2 pt-3 opacity-0 transition-all duration-300 ease-luxe group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+      <div className="invisible absolute right-0 top-full w-56 translate-y-2 pt-3 opacity-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-300 ease-luxe group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
         <div className="rounded-2xl border border-espresso/10 bg-cream p-2 text-espresso shadow-xl">
           {links.map(({ href, label, icon: I }) => (
             <Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm hover:bg-sand/70 hover:text-terracotta">

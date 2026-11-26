@@ -13,8 +13,8 @@ from app.config import get_settings
 from app.db import init_db
 from app.limiter import limiter
 from app.main import create_app
-from app.models import Package, Service
-from app.seed_data import PACKAGES, SERVICES
+from app.models import Article, Currency, Package, Service
+from app.seed_data import ARTICLES, CURRENCIES, PACKAGES, SERVICES
 
 
 @pytest_asyncio.fixture
@@ -35,6 +35,8 @@ async def client(monkeypatch):
     mongo = await init_db(s.mongodb_uri, db_name)
     await Service.insert_many([Service(**r) for r in SERVICES])
     await Package.insert_many([Package(**r) for r in PACKAGES])
+    await Currency.insert_many([Currency(**r) for r in CURRENCIES])
+    await Article.insert_many([Article(**r) for r in ARTICLES])
     limiter.reset()
 
     # ASGITransport does not run the lifespan, so the DB is initialised above.

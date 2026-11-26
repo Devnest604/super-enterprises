@@ -39,11 +39,11 @@ export default function ContactPage() {
       />
 
       <section className="container-luxe relative z-10 -mt-10 pb-20 sm:-mt-14 sm:pb-28">
-        <div className="grid overflow-hidden rounded-[2rem] bg-white shadow-[0_40px_80px_-40px_rgba(43,33,27,0.5)] ring-1 ring-espresso/8 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="grid overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgba(43,33,27,0.06),0_24px_48px_-28px_rgba(43,33,27,0.4)] ring-1 ring-espresso/8 lg:grid-cols-[0.85fr_1.15fr]">
           {/* Reach us: one dark panel, like the agency's business card */}
-          <aside className="grain relative bg-espresso p-8 text-cream sm:p-10 lg:p-12">
+          <aside className="relative min-w-0 bg-espresso p-6 text-cream sm:p-10 lg:p-12">
             <p className="eyebrow">Reach us</p>
-            <h2 className="mt-3 text-4xl leading-tight">Talk to a person, not a call centre</h2>
+            <h2 className="mt-3 text-3xl leading-tight sm:text-4xl">Talk to a person, not a call centre</h2>
             <p className="mt-4 max-w-sm text-sand/90">
               The same family has answered these phones since {SITE.founded}. Tell us where you want to go and we will
               take it from there.
@@ -61,12 +61,12 @@ export default function ContactPage() {
                       <I size={20} strokeWidth={1.7} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-sand/85">{label}</span>
+                      <span className="block text-xs font-semibold text-sand/85">{label}</span>
                       <span className="mt-0.5 block truncate text-lg text-cream">{value}</span>
                     </span>
                     <ArrowUpRight
                       size={18}
-                      className="shrink-0 text-sand/60 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cream"
+                      className="shrink-0 text-sand/60 transition duration-300 group-hover:translate-x-0.5 group-hover:text-cream"
                     />
                   </a>
                 </li>
@@ -75,7 +75,7 @@ export default function ContactPage() {
 
             <div className="mt-8 grid gap-8 border-t border-cream/15 pt-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sand/85">Office</p>
+                <p className="text-xs font-semibold text-sand/85">Office</p>
                 <address className="mt-3 not-italic leading-relaxed text-cream">
                   {SITE.address.map((l) => (
                     <span key={l} className="block">
@@ -87,13 +87,13 @@ export default function ContactPage() {
                   href={directionsUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brass hover:text-cream"
+                  className="mt-2 inline-flex items-center gap-2 py-2 text-sm font-semibold text-brass transition-colors hover:text-cream"
                 >
                   <Navigation size={15} /> Get directions
                 </a>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sand/85">Other numbers</p>
+                <p className="text-xs font-semibold text-sand/85">Other numbers</p>
                 <ul className="mt-3 space-y-1">
                   {[SITE.mobiles[1], ...SITE.landlines].map((n) => (
                     <li key={n}>

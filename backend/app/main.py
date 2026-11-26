@@ -8,7 +8,7 @@ from slowapi.errors import RateLimitExceeded
 from app.config import get_settings
 from app.db import init_db
 from app.limiter import limiter
-from app.routers import admin, auth, bookings, leads, packages, reviews, services
+from app.routers import admin, auth, bookings, content, currencies, desk, leads, packages, reviews, services
 
 
 @asynccontextmanager
@@ -38,7 +38,7 @@ def create_app() -> FastAPI:
     async def health():
         return {"status": "ok", "currency": settings.currency}
 
-    for r in (auth.router, packages.router, services.router, leads.router, bookings.router, reviews.router, admin.router):
+    for r in (auth.router, packages.router, services.router, leads.router, bookings.router, reviews.router, currencies.router, content.router, desk.router, admin.router):
         api.include_router(r)
     app.include_router(api)
     return app

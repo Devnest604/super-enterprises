@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.models.booking import PackageSnapshot
+from app.models.followup import FollowUp
 from app.models.package import FAQ, Category, Hotel, ItineraryDay, PolicyRow, PriceOption, Service, Stay, TravelInfo
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -135,6 +136,7 @@ class AdminBookingOut(BaseModel):
     estimated_total: int
     status: str
     admin_note: str | None
+    follow: FollowUp
     created_at: datetime
     updated_at: datetime
 
@@ -150,10 +152,6 @@ class BookingUpdateIn(BaseModel):
 
     status: Literal["confirmed", "declined", "cancelled"] | None = None
     admin_note: str | None = Field(default=None, max_length=1000)
-
-
-class LeadUpdateIn(BaseModel):
-    status: Literal["new", "contacted", "closed"]
 
 
 class AdminUserOut(BaseModel):

@@ -38,7 +38,7 @@ export default function Itinerary({ days }) {
           return (
             <li key={d.day} className="relative pl-16">
               <span
-                className={`absolute left-0 top-3 flex h-11 w-11 flex-col items-center justify-center rounded-full border text-[0.6rem] font-semibold uppercase leading-none tracking-wider transition-colors duration-500 ${isOpen ? "border-terracotta bg-terracotta text-cream" : "border-espresso/20 bg-cream text-ink-muted"}`}
+                className={`absolute left-0 top-3 flex h-11 w-11 flex-col items-center justify-center rounded-full border text-xs font-semibold leading-none transition-colors duration-500 ${isOpen ? "border-terracotta bg-terracotta text-cream" : "border-espresso/20 bg-cream text-ink-muted"}`}
                 aria-hidden="true"
               >
                 Day

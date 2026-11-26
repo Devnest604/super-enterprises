@@ -30,7 +30,7 @@ export default async function GoogleReviews() {
   const reviews = live?.reviews?.slice(0, 3) ?? [];
 
   return (
-    <section className="py-24 sm:py-28">
+    <section className="py-20 sm:py-28">
       <div className="container-luxe">
         <Reveal className="flex flex-col items-start justify-between gap-8 rounded-[2rem] bg-white p-8 shadow-[0_1px_2px_rgba(43,33,27,0.05),0_24px_50px_-30px_rgba(43,33,27,0.4)] ring-1 ring-espresso/8 sm:p-10 md:flex-row md:items-center">
           <div className="flex items-center gap-6">

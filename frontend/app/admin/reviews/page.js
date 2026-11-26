@@ -11,7 +11,12 @@ import Button from "@/components/ui/Button";
 import Stars from "@/components/ui/Stars";
 import { api } from "@/lib/api";
 
-const FILTERS = [["pending", "To check"], ["approved", "Published"], ["hidden", "Hidden"], ["", "All"]];
+const FILTERS = [
+  ["pending", "To check"],
+  ["approved", "Published"],
+  ["hidden", "Hidden"],
+  ["", "All"],
+];
 const STATUS = {
   pending: { label: "To check", className: "bg-brass/15 text-espresso" },
   approved: { label: "Published", className: "bg-olive/15 text-olive" },
@@ -38,7 +43,8 @@ function AdminReviews() {
     setPage(1);
     router.replace(`${pathname}?status=${v}`, { scroll: false });
   };
-  const replace = (updated) => setData((d) => ({ ...d, items: d.items.map((r) => (r.id === updated.id ? updated : r)) }));
+  const replace = (updated) =>
+    setData((d) => ({ ...d, items: d.items.map((r) => (r.id === updated.id ? updated : r)) }));
 
   return (
     <div>
@@ -86,7 +92,11 @@ function ReviewRow({ review: r, onChange }) {
           <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
             {r.author_name} · travelled {monthYear(r.travelled_on)} · sent {dateTime(r.created_at)}
           </p>
-          <Link href={`/packages/${r.package_slug}`} target="_blank" className="mt-1 block text-xl leading-tight hover:text-terracotta">
+          <Link
+            href={`/packages/${r.package_slug}`}
+            target="_blank"
+            className="mt-1 block text-xl leading-tight hover:text-terracotta"
+          >
             {r.package_title}
           </Link>
         </div>
@@ -106,12 +116,24 @@ function ReviewRow({ review: r, onChange }) {
           </Button>
         )}
         {r.status !== "hidden" && (
-          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => update({ status: "hidden" })}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => update({ status: "hidden" })}
+          >
             Hide
           </Button>
         )}
         {r.status === "approved" && (
-          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => update({ featured: !r.featured })}>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => update({ featured: !r.featured })}
+          >
             {r.featured ? "Remove from home page" : "Feature on home page"}
           </Button>
         )}

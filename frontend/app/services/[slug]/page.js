@@ -1,11 +1,10 @@
-import { ArrowRight, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import ServiceEnquiryForm from "@/components/forms/ServiceEnquiryForm";
 import Reveal, { Stagger, StaggerItem } from "@/components/motion/Reveal";
-import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import PageHeader from "@/components/ui/PageHeader";
 import { getService } from "@/lib/data";
@@ -20,7 +19,7 @@ const HEADER_IMG = {
   "visa-assistance": IMG.globe,
   "certificate-attestation": IMG.signing,
   "bus-tickets": IMG.bus,
-  "umrah-hajj": IMG.makkah,
+  "train-tickets": IMG.train,
   "tourist-car-rental": IMG.taxi,
 };
 
@@ -101,13 +100,6 @@ async function ServiceDetail({ params }) {
             </div>
           )}
 
-          {slug === "umrah-hajj" && (
-            <Reveal className="mt-12">
-              <Button href="/packages/umrah-hajj" size="lg">
-                See our Umrah &amp; Hajj packages <ArrowRight size={18} />
-              </Button>
-            </Reveal>
-          )}
         </div>
 
         <aside className="lg:sticky lg:top-28 lg:self-start">

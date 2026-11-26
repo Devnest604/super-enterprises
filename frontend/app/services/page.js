@@ -33,7 +33,7 @@ export default async function ServicesPage() {
             <StaggerItem key={s.slug}>
               <Link
                 href={`/services/${s.slug}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white/70 p-9 shadow-[0_1px_2px_rgba(43,33,27,0.05),0_12px_30px_-22px_rgba(43,33,27,0.35)] ring-1 ring-espresso/8 transition-all duration-700 ease-luxe hover:-translate-y-1.5 hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(43,33,27,0.45)]"
+                className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-white/70 p-9 shadow-[0_1px_2px_rgba(43,33,27,0.05),0_12px_30px_-22px_rgba(43,33,27,0.35)] ring-1 ring-espresso/8 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-700 ease-luxe hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(43,33,27,0.45)]"
               >
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-terracotta/10 text-terracotta transition-colors duration-500 group-hover:bg-terracotta group-hover:text-cream">
                   <Icon name={s.icon} size={24} strokeWidth={1.5} />
@@ -42,7 +42,7 @@ export default async function ServicesPage() {
                 {s.summary && <p className="mt-3 flex-1 text-ink-muted">{s.summary}</p>}
                 <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta">
                   Learn more &amp; enquire
-                  <ArrowUpRight size={16} className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <ArrowUpRight size={16} className="transition-transform duration-500 group-hover:translate-x-0.5" />
                 </span>
               </Link>
             </StaggerItem>

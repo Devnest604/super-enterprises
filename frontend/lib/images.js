@@ -28,18 +28,17 @@ export const IMG = {
   globe: u("1521295121783-8a321d551ad2"),
   signing: u("1450101499163-c8848c66ca85"),
   bus: u("1544620347-c4fd4a3d5957"),
+  train: u("1592844002373-a55ecd7af140"),
   taxi: u("1556122071-e404eaedb77f"),
   travelPlanning: u("1503221043305-f7498f8b7888"),
   travelFlatlay: u("1488646953014-85cb44e25828"),
 };
 
-export const HERO_SLIDES = [
-  { src: IMG.keralaHouseboat, alt: "A houseboat on the Kerala backwaters", label: "Kerala" },
-  { src: IMG.taj, alt: "The Taj Mahal in Agra at sunrise", label: "Agra" },
-  { src: IMG.dubai, alt: "The Dubai skyline with the Burj Khalifa", label: "Dubai" },
-  { src: IMG.kashmir, alt: "Houseboats on Dal Lake beneath snow-capped mountains", label: "Kashmir" },
-  { src: IMG.bali, alt: "A lakeside temple in Bali", label: "Bali" },
-];
+export const HERO_IMAGE = {
+  src: IMG.keralaHouseboat,
+  alt: "A houseboat on the Kerala backwaters",
+  label: "Kerala backwaters",
+};
 
 export const DESTINATION_TILES = [
   { title: "Kerala", href: "/packages?destination=Kerala", img: IMG.keralaBackwaters },

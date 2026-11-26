@@ -33,7 +33,7 @@ export default function BookingPanel({ pkg }) {
       <div id="book" className="scroll-mt-28 rounded-[2rem] bg-white p-7 shadow-[0_30px_60px_-35px_rgba(43,33,27,0.5)] ring-1 ring-espresso/8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-ink-muted">Starting from</p>
+            <p className="text-xs text-ink-muted">Starting from</p>
             {pkg.original_price && <p className="mt-2 text-ink-muted line-through">{formatPrice(pkg.original_price)}</p>}
             <p className="font-serif text-5xl leading-none">{formatPrice(pkg.price)}</p>
             <p className="mt-1 text-sm text-ink-muted">per adult · {durationLabel(pkg)}</p>

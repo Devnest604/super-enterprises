@@ -15,7 +15,12 @@ const PACKAGE_STATUS = {
   draft: { label: "Draft", className: "bg-brass/15 text-espresso" },
   archived: { label: "Archived", className: "bg-espresso/10 text-ink-muted" },
 };
-const FILTERS = [["", "All"], ["active", "Live"], ["draft", "Drafts"], ["archived", "Archived"]];
+const FILTERS = [
+  ["", "All"],
+  ["active", "Live"],
+  ["draft", "Drafts"],
+  ["archived", "Archived"],
+];
 const CATEGORY = { "umrah-hajj": "Umrah & Hajj", india: "India", international: "International" };
 
 export default function AdminPackages() {
@@ -24,6 +29,7 @@ export default function AdminPackages() {
   const { data, error, stale, reload, setData } = useAdminData("/admin/packages", { status, q });
   const onSearch = useCallback((v) => setQ(v), []);
   const replace = (updated) => setData((list) => list.map((p) => (p.id === updated.id ? updated : p)));
+  const removed = (id) => setData((list) => list.filter((p) => p.id !== id));
 
   return (
     <div>
@@ -38,9 +44,11 @@ export default function AdminPackages() {
       </div>
       <ListState data={data} error={error} reload={reload} empty="No packages here.">
         {data && (
-          <ul className={`divide-y divide-espresso/8 overflow-hidden rounded-[1.5rem] bg-white ring-1 ring-espresso/8 transition-opacity ${stale ? "opacity-50" : ""}`}>
+          <ul
+            className={`divide-y divide-espresso/8 overflow-hidden rounded-[1.5rem] bg-white ring-1 ring-espresso/8 transition-opacity ${stale ? "opacity-50" : ""}`}
+          >
             {data.map((p) => (
-              <PackageRow key={p.id} pkg={p} onChange={replace} />
+              <PackageRow key={p.id} pkg={p} onChange={replace} onRemove={removed} />
             ))}
           </ul>
         )}
@@ -49,7 +57,7 @@ export default function AdminPackages() {
   );
 }
 
-function PackageRow({ pkg: p, onChange }) {
+function PackageRow({ pkg: p, onChange, onRemove }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -66,6 +74,26 @@ function PackageRow({ pkg: p, onChange }) {
     }
   };
 
+  // Only packages nobody has booked can be deleted; the API answers 409 otherwise.
+  const remove = async () => {
+    if (
+      !window.confirm(
+        `Delete "${p.title}" for good? This cannot be undone. (Packages with bookings can only be archived.)`,
+      )
+    )
+      return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/admin/packages/${p.id}`, { method: "DELETE" });
+      await refreshPackagePages();
+      onRemove(p.id);
+    } catch (e) {
+      setError(e.message || "Could not delete");
+      setBusy(false);
+    }
+  };
+
   return (
     <li className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
       <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl bg-sand sm:w-28">
@@ -74,7 +102,10 @@ function PackageRow({ pkg: p, onChange }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/admin/packages/edit?id=${p.id}`} className="text-xl font-medium leading-tight hover:text-terracotta">
+          <Link
+            href={`/admin/packages/edit?id=${p.id}`}
+            className="text-xl font-medium leading-tight hover:text-terracotta"
+          >
             {p.title}
           </Link>
           <Badge className={PACKAGE_STATUS[p.status].className}>{PACKAGE_STATUS[p.status].label}</Badge>
@@ -86,7 +117,8 @@ function PackageRow({ pkg: p, onChange }) {
           )}
         </div>
         <p className="mt-1 text-sm text-ink-muted">
-          {CATEGORY[p.category]} · {p.destination} · {p.duration_days}D/{p.duration_nights}N · <span className="lining-nums">{formatPrice(p.price)}</span> per adult
+          {CATEGORY[p.category]} · {p.destination} · {p.duration_days}D/{p.duration_nights}N ·{" "}
+          <span className="lining-nums">{formatPrice(p.price)}</span> per adult
         </p>
         {error && <p className="mt-1 text-sm text-terracotta">{error}</p>}
       </div>
@@ -96,7 +128,7 @@ function PackageRow({ pkg: p, onChange }) {
         </Button>
         {p.status === "active" && (
           <Button href={`/packages/${p.slug}`} size="sm" variant="ghost" target="_blank">
-            View
+            View on site
           </Button>
         )}
         {p.status !== "active" && (
@@ -109,6 +141,14 @@ function PackageRow({ pkg: p, onChange }) {
             Archive
           </Button>
         )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={remove}
+          className="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+        >
+          Delete
+        </button>
       </div>
     </li>
   );

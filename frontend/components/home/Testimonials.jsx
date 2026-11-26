@@ -14,7 +14,7 @@ export default function Testimonials({ items }) {
   const go = (d) => setI((i + d + items.length) % items.length);
 
   return (
-    <section className="py-24 sm:py-32" aria-roledescription="carousel" aria-label="Traveller testimonials">
+    <section className="py-20 sm:py-28" aria-roledescription="carousel" aria-label="Traveller testimonials">
       <div className="container-luxe max-w-4xl text-center">
         <p className="eyebrow">Words from our travellers</p>
         <Quote size={40} className="mx-auto mt-8 text-brass" strokeWidth={1.2} />
@@ -27,7 +27,7 @@ export default function Testimonials({ items }) {
             transition={{ duration: 0.6, ease: EASE }}
           >
             <blockquote className={`mt-6 font-serif leading-snug ${t.quote.length > 220 ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>{t.quote}</blockquote>
-            <figcaption className="mt-8 text-sm uppercase tracking-[0.2em] text-ink-muted">
+            <figcaption className="mt-8 text-sm text-ink-muted">
               {t.name} · {t.trip}
             </figcaption>
           </motion.figure>

@@ -29,7 +29,7 @@ export default function Image() {
         <div style={{ display: "flex", alignItems: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain img */}
           <img src={EMBLEM_DATA_URI} width={84} height={84} alt="" />
-          <div style={{ display: "flex", marginLeft: 24, fontSize: 26, letterSpacing: 8, color: "#b08d57" }}>{`TOURS & TRAVELS · UDUPI · SINCE ${SITE.founded}`}</div>
+          <div style={{ display: "flex", marginLeft: 24, fontSize: 26, letterSpacing: 1, color: "#b08d57" }}>{`Tours and travels in Udupi since ${SITE.founded}`}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 108, lineHeight: 1 }}>{SITE.name}</div>

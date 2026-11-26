@@ -32,6 +32,13 @@ async def require_verified(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+async def require_staff(user: User = Depends(get_current_user)) -> User:
+    """Employees and admins: the dashboard's enquiries, callbacks, bookings and follow-ups."""
+    if user.role not in ("staff", "admin"):
+        raise HTTPException(403, "Staff only")
+    return user
+
+
 async def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != "admin":
         raise HTTPException(403, "Admins only")

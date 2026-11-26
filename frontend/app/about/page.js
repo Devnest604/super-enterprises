@@ -95,7 +95,7 @@ export default function AboutPage() {
           </ArchReveal>
           <div className="absolute -bottom-6 -right-2 rounded-3xl bg-terracotta px-7 py-6 text-cream shadow-xl sm:-right-8">
             <p className="font-serif text-5xl leading-none">1991</p>
-            <p className="mt-1 text-xs uppercase tracking-[0.2em] text-cream">Founded in Udupi</p>
+            <p className="mt-1 text-xs text-cream">Founded in Udupi</p>
           </div>
         </Reveal>
         <div>
@@ -103,7 +103,7 @@ export default function AboutPage() {
             eyebrow="Our story"
             title={
               <>
-                A household name, <em className="text-terracotta">built one journey at a time</em>
+                A household name, built one journey at a time
               </>
             }
           />

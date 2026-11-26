@@ -71,6 +71,34 @@ export async function getService(slug) {
   return safe(get(`/services/${encodeURIComponent(slug)}`), null, "hours");
 }
 
+/** The agency's foreign-exchange board (rupees per unit), edited at /admin/currency. */
+export async function getCurrencies() {
+  "use cache";
+  cacheTag("currencies");
+  return safe(get("/currencies"), [], "minutes");
+}
+
+/** The seasonal offer strip, or null when none is showing today (the API checks the dates). */
+export async function getOfferBanner() {
+  "use cache";
+  cacheTag("offer");
+  return safe(get("/offer-banner"), null, "minutes");
+}
+
+/** Published travel guides and news, newest first. `kind` is "guide", "news" or omitted for both. */
+export async function getArticles({ kind, limit = 12 } = {}) {
+  "use cache";
+  cacheTag("articles");
+  const qs = new URLSearchParams({ limit: String(limit), ...(kind ? { kind } : {}) });
+  return safe(get(`/articles?${qs}`), [], "minutes");
+}
+
+export async function getArticle(slug) {
+  "use cache";
+  cacheTag("articles", `article:${slug}`);
+  return safe(get(`/articles/${encodeURIComponent(slug)}`), null, "minutes");
+}
+
 // Reviews change when an admin approves one, which also refreshes the
 // "packages" tag (app/admin/actions.js), so they share it.
 export async function getPackageReviews(slug) {

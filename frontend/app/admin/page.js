@@ -1,68 +1,94 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
-import { LEAD_TYPES } from "@/components/admin/leads";
-import { Badge, dateTime, ListState, Panel, useAdminData } from "@/components/admin/ui";
-import { BOOKING_STATUS, longDate } from "@/lib/bookings";
+import CaseRows from "@/components/admin/CaseRows";
+import { FilterPills, ListState, Panel, StatCard, useAdminData } from "@/components/admin/ui";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { istDate } from "@/lib/trip";
 
-export default function AdminOverview() {
-  const { data, error, reload } = useAdminData("/admin/stats");
+export default function Overview() {
+  const { user } = useAuth();
+  const [scope, setScope] = useState(user?.role === "admin" ? "all" : "mine");
+  const { data, error, reload } = useAdminData("/admin/overview", { mine: scope === "mine" ? "true" : "" });
+  const { data: notes } = useAdminData("/admin/notes");
+  const today = istDate();
+  const reminders = (notes ?? []).filter(
+    (n) => n.remind_on && n.remind_on <= today && (n.mine || user?.role !== "admin"),
+  );
+  const board = user?.role === "admin" ? [] : (notes ?? []).slice(0, 3);
 
   return (
     <ListState data={data && { items: [data] }} error={error} reload={reload}>
       {data && (
-        <div className="space-y-8">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat href="/admin/bookings?status=pending" value={data.bookings_pending} label="Requests to confirm" urgent={data.bookings_pending > 0} />
-            <Stat href="/admin/leads?status=new" value={data.leads_new} label="New enquiries" urgent={data.leads_new > 0} />
-            <Stat href="/admin/reviews?status=pending" value={data.reviews_pending} label="Reviews to check" urgent={data.reviews_pending > 0} />
-            <Stat href="/admin/bookings?status=confirmed" value={data.bookings_upcoming} label="Upcoming confirmed trips" note={`${data.bookings_week} requests in the last 7 days · ${data.packages_active} live packages · ${data.users} accounts`} />
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-slate-600">
+              {scope === "mine" ? "Cases handled by you." : "All cases across the team."} Pending means nobody has
+              followed up yet.
+            </p>
+            <FilterPills
+              label="Show"
+              value={scope}
+              onChange={setScope}
+              options={[
+                ["mine", "Only mine"],
+                ["all", "Everyone"],
+              ]}
+            />
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-2">
-            <Panel title="Latest booking requests" action={<More href="/admin/bookings" />}>
-              {data.recent_bookings.length === 0 ? (
-                <p className="text-ink-muted">No booking requests yet.</p>
-              ) : (
-                <ul className="divide-y divide-espresso/8">
-                  {data.recent_bookings.map((b) => (
-                    <li key={b.id} className="flex items-start justify-between gap-4 py-3">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{b.package.title}</p>
-                        <p className="text-sm text-ink-muted">
-                          {b.ref} · {b.name} · starts {longDate(b.start_date)}
-                        </p>
-                      </div>
-                      <Badge className={BOOKING_STATUS[b.status].className}>{BOOKING_STATUS[b.status].short}</Badge>
+          <Totals data={data} />
+
+          {user?.role === "admin" && data.reviews_pending > 0 && (
+            <Link href="/admin/reviews" className="block rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:border-amber-300">
+              {data.reviews_pending} customer review{data.reviews_pending === 1 ? " is" : "s are"} waiting for approval.{" "}
+              <span className="font-semibold underline">Review now</span>
+            </Link>
+          )}
+
+          {reminders.length > 0 && (
+            <Panel title="Note reminders for today" action={<More href="/admin/notes" />}>
+              <ul className="space-y-1.5 text-sm">
+                {reminders.map((n) => (
+                  <li key={n.id}>
+                    <span className="font-semibold">{n.title || n.body.slice(0, 60)}</span>
+                    {n.title && n.body && <span className="text-slate-600"> · {n.body.slice(0, 90)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Panel
+              title={`Follow-ups due today or overdue (${data.due.length})`}
+              action={<More href="/admin/follow-ups" />}
+            >
+              <CaseRows rows={data.due} empty="Nothing due. Well done." due />
+            </Panel>
+            <Panel title={`New, not taken yet (${data.unassigned_total})`}>
+              <CaseRows rows={data.unassigned} empty="Every new case has someone on it." />
+            </Panel>
+          </div>
+
+          <div className="grid gap-6 xl:grid-cols-2">
+            <Panel title="How closed cases were closed">
+              <ClosedVia via={data.closed_via} />
+            </Panel>
+            {board.length > 0 && (
+              <Panel title="Notice board" action={<More href="/admin/notes" />}>
+                <ul className="space-y-3 text-sm">
+                  {board.map((n) => (
+                    <li key={n.id}>
+                      <p className="font-semibold">{n.title}</p>
+                      <p className="line-clamp-2 text-slate-600">{n.body}</p>
                     </li>
                   ))}
                 </ul>
-              )}
-            </Panel>
-            <Panel title="New enquiries" action={<More href="/admin/leads" />}>
-              {data.recent_leads.length === 0 ? (
-                <p className="text-ink-muted">Nothing waiting. All enquiries have been handled.</p>
-              ) : (
-                <ul className="divide-y divide-espresso/8">
-                  {data.recent_leads.map((l) => (
-                    <li key={l.id} className="flex items-start justify-between gap-4 py-3">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">
-                          {l.name} · <a href={`tel:${l.phone}`} className="hover:text-terracotta">{l.phone}</a>
-                        </p>
-                        <p className="truncate text-sm text-ink-muted">{l.subject || l.service_slug || l.package_slug || l.preferred_time || "—"}</p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <Badge className="bg-sand text-espresso">{LEAD_TYPES[l.type]}</Badge>
-                        <p className="mt-1 text-xs text-ink-muted">{dateTime(l.created_at)}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
+              </Panel>
+            )}
           </div>
         </div>
       )}
@@ -70,20 +96,86 @@ export default function AdminOverview() {
   );
 }
 
-function Stat({ href, value, label, note, urgent }) {
+function Totals({ data }) {
+  const groups = [
+    ["Enquiries", data.enquiries, "/admin/enquiries"],
+    ["Callbacks", data.callbacks, "/admin/callbacks"],
+    ["Bookings", data.bookings, "/admin/bookings"],
+  ];
+  const sum = (k) => groups.reduce((t, [, g]) => t + g[k], 0);
   return (
-    <Link href={href} className="group rounded-[2rem] bg-white p-6 ring-1 ring-espresso/8 transition hover:ring-terracotta/40">
-      <p className={`font-serif text-5xl lining-nums ${urgent ? "text-terracotta" : ""}`}>{value}</p>
-      <p className="mt-2 font-medium">{label}</p>
-      {note && <p className="mt-1 text-xs text-ink-muted">{note}</p>}
-    </Link>
+    <>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Pending" value={sum("pending")} tone="amber" hint="Not followed up yet" />
+        <StatCard label="In progress" value={sum("in_progress")} tone="blue" hint="Someone is on it" />
+        <StatCard label="Closed" value={sum("closed")} tone="green" hint="Follow-up finished" />
+        <StatCard
+          label="Bookings awaiting an answer"
+          value={data.bookings_awaiting_answer}
+          tone={data.bookings_awaiting_answer ? "red" : "slate"}
+          hint="Confirm or decline"
+          href="/admin/bookings"
+        />
+      </div>
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table className="w-full min-w-[32rem] text-sm">
+          <thead className="bg-slate-50 text-left text-slate-600">
+            <tr>
+              <th className="px-4 py-2.5 font-semibold">Type</th>
+              <th className="px-4 py-2.5 text-right font-semibold">Pending</th>
+              <th className="px-4 py-2.5 text-right font-semibold">In progress</th>
+              <th className="px-4 py-2.5 text-right font-semibold">Closed</th>
+              <th className="px-4 py-2.5 text-right font-semibold">Total</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {groups.map(([label, g, href]) => (
+              <tr key={label}>
+                <td className="px-4 py-2.5">
+                  <Link href={href} className="font-semibold text-blue-700 hover:underline">
+                    {label}
+                  </Link>
+                </td>
+                <td className="px-4 py-2.5 text-right tabular-nums">{g.pending}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums">{g.in_progress}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums">{g.closed}</td>
+                <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
+                  {g.pending + g.in_progress + g.closed}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function ClosedVia({ via }) {
+  const rows = Object.entries(via).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...rows.map(([, n]) => n));
+  if (!rows.length) return <p className="text-sm text-slate-500">No closed cases yet.</p>;
+  return (
+    <ul className="space-y-2.5">
+      {rows.map(([label, n]) => (
+        <li key={label} className="grid grid-cols-[10rem_1fr_2.5rem] items-center gap-3 text-sm">
+          <span className="truncate text-slate-700" title={label}>
+            {label}
+          </span>
+          <span className="h-2.5 rounded-full bg-slate-100">
+            <span className="block h-full rounded-full bg-blue-600" style={{ width: `${(n / max) * 100}%` }} />
+          </span>
+          <span className="text-right font-semibold tabular-nums">{n}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function More({ href }) {
   return (
-    <Link href={href} className="flex items-center gap-1 text-sm font-semibold text-terracotta hover:underline">
-      See all <ArrowRight size={14} />
+    <Link href={href} className="text-sm font-semibold text-blue-700 hover:underline">
+      View all
     </Link>
   );
 }

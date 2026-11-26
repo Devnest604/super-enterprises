@@ -25,7 +25,12 @@ function EditPackage() {
     <ListState data={data && { items: [data] }} error={error} reload={reload}>
       {data && (
         <>
-          {created && <p className="mb-6 rounded-2xl bg-olive/15 px-5 py-3 text-sm text-olive">Package created{data.status === "active" ? " and live." : " as a draft. Set the status to Live when it is ready."}</p>}
+          {created && (
+            <p className="mb-6 rounded-2xl bg-olive/15 px-5 py-3 text-sm text-olive">
+              Package created
+              {data.status === "active" ? " and live." : " as a draft. Set the status to Live when it is ready."}
+            </p>
+          )}
           {/* key: a fresh form per package, so its default values match */}
           <PackageEditor key={data.id} pkg={data} />
         </>

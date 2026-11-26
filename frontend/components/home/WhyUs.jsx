@@ -7,7 +7,7 @@ import ArchReveal from "@/components/motion/ArchReveal";
 import Reveal, { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { IMG } from "@/lib/images";
-import { SITE } from "@/lib/site";
+import { SERVICES_NAV, SITE } from "@/lib/site";
 
 const REASONS = [
   { icon: Award, title: "Three decades of trust", text: "Families in Udupi have travelled with us since 1991 — many now with their children and grandchildren." },
@@ -19,14 +19,14 @@ const REASONS = [
 export default async function WhyUs() {
   const years = (await getCurrentYear()) - SITE.founded;
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-20 sm:py-28">
       <div className="container-luxe grid gap-16 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
           <SectionHeading
             eyebrow="Why Super Enterprises"
             title={
               <>
-                The comfort of being <em className="text-terracotta">looked after</em>
+                The comfort of being looked after
               </>
             }
           />
@@ -50,7 +50,7 @@ export default async function WhyUs() {
           <div className="absolute -bottom-8 left-4 right-4 grid grid-cols-3 divide-x divide-espresso/10 rounded-3xl bg-cream p-6 text-center shadow-[0_30px_60px_-30px_rgba(43,33,27,0.5)] sm:left-8 sm:right-8">
             <Stat value={<CountUp from={1950} to={SITE.founded} />} label="Founded" />
             <Stat value={<CountUp to={years} suffix="+" />} label="Years" />
-            <Stat value={<CountUp to={9} />} label="Services" />
+            <Stat value={<CountUp to={SERVICES_NAV.length} />} label="Services" />
           </div>
         </Reveal>
       </div>
@@ -62,7 +62,7 @@ function Stat({ value, label }) {
   return (
     <div className="px-2">
       <p className="font-serif text-4xl text-terracotta sm:text-5xl">{value}</p>
-      <p className="mt-1 text-xs uppercase tracking-[0.2em] text-ink-muted">{label}</p>
+      <p className="mt-1 text-xs text-ink-muted">{label}</p>
     </div>
   );
 }

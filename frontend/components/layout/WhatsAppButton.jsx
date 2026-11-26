@@ -35,11 +35,10 @@ export default function WhatsAppButton() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.8 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="group fixed bottom-[5.5rem] right-[1.5625rem] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-cream text-espresso shadow-[0_2px_4px_rgba(43,33,27,0.12),0_14px_30px_-10px_rgba(43,33,27,0.5)] ring-1 ring-espresso/10 transition-colors duration-300 hover:bg-espresso hover:text-cream sm:bottom-[6.5rem] sm:right-[2.0625rem]"
+            className="group fixed bottom-[5.5rem] right-[1.5625rem] z-50 flex h-12 w-12 items-center justify-center rounded-full bg-cream text-espresso shadow-[0_1px_2px_rgba(43,33,27,0.12),0_4px_12px_-4px_rgba(43,33,27,0.3)] ring-1 ring-espresso/10 transition-colors duration-300 hover:bg-espresso hover:text-cream sm:bottom-[6.5rem] sm:right-[2.0625rem]"
           >
             <ArrowUp
               size={20}
-              className="transition-transform duration-500 ease-luxe group-hover:-translate-y-0.5"
             />
           </motion.button>
         )}
@@ -49,9 +48,8 @@ export default function WhatsAppButton() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="group fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,0.6)] transition-transform duration-500 ease-luxe hover:scale-110 sm:bottom-7 sm:right-7"
+        className="group fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_1px_2px_rgba(43,33,27,0.12),0_4px_12px_-4px_rgba(43,33,27,0.3)] transition-[background-color,transform] duration-200 hover:bg-[#1ebe5b] active:scale-95 sm:bottom-7 sm:right-7"
       >
-        <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-25 motion-reduce:hidden" />
         <svg
           viewBox="0 0 32 32"
           width="28"

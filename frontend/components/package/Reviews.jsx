@@ -25,7 +25,7 @@ export default function Reviews({ reviews }) {
           <li key={r.id} className="rounded-3xl bg-white p-6 ring-1 ring-espresso/8 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Stars value={r.rating} />
-              <p className="text-xs uppercase tracking-[0.16em] text-ink-muted">
+              <p className="text-xs text-ink-muted">
                 {r.author_name} · travelled {monthYear(r.travelled_on)}
               </p>
             </div>

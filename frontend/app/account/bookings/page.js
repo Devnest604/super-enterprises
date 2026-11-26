@@ -91,7 +91,7 @@ function BookingCard({ booking: b, onChange }) {
       <div className="flex-1 p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">Ref {b.ref}</p>
+            <p className="text-xs text-ink-muted">Ref {b.ref}</p>
             <h2 className="mt-1 text-2xl leading-tight sm:text-3xl">
               <Link href={`/packages/${b.package.slug}`} className="hover:text-terracotta">
                 {b.package.title}
@@ -139,7 +139,7 @@ function BookingCard({ booking: b, onChange }) {
 function Fact({ icon: I, label, children }) {
   return (
     <div>
-      <dt className="flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-ink-muted">
+      <dt className="flex items-center gap-1.5 text-xs text-ink-muted">
         {I && <I size={13} />} {label}
       </dt>
       <dd className="mt-1 font-medium">{children}</dd>

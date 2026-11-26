@@ -30,7 +30,11 @@ export default function Header() {
   const overHero = !scrolled && !LIGHT_TOP.some((re) => re.test(pathname));
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      // While the offer strip is on screen the header sits below it (see `top` below).
+      document.documentElement.style.setProperty("--scroll-y", `${window.scrollY}px`);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -38,8 +42,10 @@ export default function Header() {
 
   return (
     <header
+      // Below the offer strip (--offer-h, set by OfferStrip) until it scrolls away.
+      style={{ top: "max(0px, calc(var(--offer-h, 0px) - var(--scroll-y, 0px)))" }}
       className={[
-        "fixed inset-x-0 top-0 z-40 transition-all duration-700 ease-luxe",
+        "fixed inset-x-0 z-40 transition-[background-color,color,box-shadow,backdrop-filter] duration-700 ease-luxe",
         overHero
           ? "bg-transparent text-cream"
           : "bg-cream/85 text-espresso shadow-[0_1px_0_rgba(43,33,27,0.08)] backdrop-blur-md",
@@ -139,10 +145,10 @@ function ScrollProgress() {
 
 function NavItem({ item, pathname }) {
   const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-  const base = "relative px-4 py-2 text-[0.92rem] font-medium transition-colors duration-300";
+  const base = "relative whitespace-nowrap px-3 py-2 text-[0.92rem] xl:px-4 font-medium transition-colors duration-300";
   const underline = (
     <span
-      className={`absolute inset-x-4 -bottom-0.5 h-px origin-left bg-current transition-transform duration-500 ease-luxe ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
+      className={`absolute inset-x-3 xl:inset-x-4 -bottom-0.5 h-px origin-left bg-current transition-transform duration-500 ease-luxe ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
     />
   );
 
@@ -190,7 +196,7 @@ function PackageLink({ item, n }) {
         <span className="block font-serif text-xl leading-tight transition-colors group-hover/item:text-terracotta">{item.label}</span>
         <span className="block truncate text-[0.82rem] text-ink-muted">{item.blurb}</span>
       </span>
-      <ArrowRight size={16} className="shrink-0 -translate-x-2 text-terracotta opacity-0 transition-all duration-500 ease-luxe group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+      <ArrowRight size={16} className="shrink-0 -translate-x-2 text-terracotta opacity-0 transition-[color,background-color,border-color,box-shadow,opacity,transform] duration-500 ease-luxe group-hover/item:translate-x-0 group-hover/item:opacity-100" />
     </Link>
   );
 }

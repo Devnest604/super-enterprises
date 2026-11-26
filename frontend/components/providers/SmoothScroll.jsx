@@ -1,39 +1,16 @@
 "use client";
 
-import Lenis from "lenis";
-import { useEffect } from "react";
+// Scroll helpers. The page uses the browser's own scrolling (no smoothing library),
+// so these only animate when the visitor asks to jump somewhere.
+const behavior = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-let current = null;
-
-/** Scrolls to the top: smoothly through Lenis when it runs, otherwise natively. */
+/** Scrolls to the top of the page. */
 export function scrollToTop() {
-  if (current) current.scrollTo(0);
-  else window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  window.scrollTo({ top: 0, behavior: behavior() });
 }
 
-/** Scrolls an element into view below the fixed header (Lenis when it runs). */
+/** Scrolls an element into view below the fixed header and sticky bars. */
 export function scrollToElement(el, offset = -150) {
   if (!el) return;
-  if (current) current.scrollTo(el, { offset });
-  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
-}
-
-export default function SmoothScroll() {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4) });
-    current = lenis;
-    let frame;
-    const raf = (time) => {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
-    };
-    frame = requestAnimationFrame(raf);
-    return () => {
-      cancelAnimationFrame(frame);
-      lenis.destroy();
-      current = null;
-    };
-  }, []);
-  return null;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: behavior() });
 }
