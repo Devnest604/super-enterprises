@@ -20,7 +20,7 @@ async def _save(lead: Lead, tasks: BackgroundTasks) -> LeadOut:
     await lead.insert()
     if to := get_settings().notify_email:
         tasks.add_task(send_email, to, *lead_alert_email(lead))
-    return LeadOut(id=str(lead.id), status=lead.status)
+    return LeadOut(id=str(lead.id), status=lead.follow.status)
 
 
 @router.post("/callback", status_code=201, response_model=LeadOut)

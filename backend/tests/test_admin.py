@@ -42,19 +42,19 @@ async def admin_with_booking(client):
 
 
 async def test_admin_routes_need_an_admin(client):
-    assert (await client.get(f"{A}/stats")).status_code == 401
+    assert (await client.get(f"{A}/overview")).status_code == 401
     await verified_user(client)
-    for path in ("/stats", "/bookings", "/leads", "/packages", "/users"):
+    for path in ("/overview", "/bookings", "/leads", "/packages", "/users", "/analytics"):
         assert (await client.get(f"{A}{path}")).status_code == 403
     await make_admin(client)
-    assert (await client.get(f"{A}/stats")).status_code == 200
+    assert (await client.get(f"{A}/overview")).status_code == 200
 
 
 async def test_confirm_booking_emails_the_customer(client):
     booking = await admin_with_booking(client)
 
-    stats = (await client.get(f"{A}/stats")).json()
-    assert stats["bookings_pending"] == 1 and stats["users"] == 2
+    stats = (await client.get(f"{A}/overview")).json()
+    assert stats["bookings_awaiting_answer"] == 1 and stats["bookings"]["pending"] == 1
     listed = (await client.get(f"{A}/bookings", params={"status": "pending", "q": booking["ref"]})).json()
     assert listed["total"] == 1 and listed["items"][0]["email"] == "asha@example.com"
 
@@ -170,13 +170,10 @@ async def test_leads_inbox_and_users(client):
     await verified_user(client)
     await make_admin(client)
 
-    leads = (await client.get(f"{A}/leads", params={"status": "new"})).json()
+    leads = (await client.get(f"{A}/leads", params={"case": "pending"})).json()
     assert leads["total"] == 2
-    callback = next(x for x in leads["items"] if x["type"] == "callback")
-    r = await client.patch(f"{A}/leads/{callback['id']}", json={"status": "contacted"})
-    assert r.status_code == 200 and r.json()["status"] == "contacted"
-    assert (await client.get(f"{A}/leads", params={"status": "new"})).json()["total"] == 1
-    assert (await client.patch(f"{A}/leads/{callback['id']}", json={"status": "spam"})).status_code == 422
+    assert (await client.get(f"{A}/leads", params={"group": "callbacks"})).json()["total"] == 1
+    assert (await client.get(f"{A}/leads", params={"group": "enquiries"})).json()["total"] == 1
 
     users = (await client.get(f"{A}/users", params={"q": "asha"})).json()
     assert users["total"] == 1 and users["items"][0]["role"] == "admin" and "password_hash" not in users["items"][0]

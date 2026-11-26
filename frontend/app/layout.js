@@ -7,6 +7,7 @@ import CallbackProvider from "@/components/callback/CallbackProvider";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import Offer from "@/components/layout/Offer";
+import SiteOnly from "@/components/layout/SiteOnly";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import MotionProvider from "@/components/motion/MotionProvider";
 import SmoothScroll from "@/components/providers/SmoothScroll";
@@ -57,17 +58,21 @@ export default function RootLayout({ children }) {
         <MotionProvider>
           <AuthProvider>
             <CallbackProvider>
-              <SmoothScroll />
-              {/* The offer comes from the API; Suspense keeps the rest of the shell static if it is not cached. */}
-              <Suspense fallback={null}>
-                <Offer />
-              </Suspense>
-              <Header />
+              <SiteOnly>
+                <SmoothScroll />
+                {/* The offer comes from the API; Suspense keeps the rest of the shell static if it is not cached. */}
+                <Suspense fallback={null}>
+                  <Offer />
+                </Suspense>
+                <Header />
+              </SiteOnly>
               <main id="main" className="flex-1">
                 {children}
               </main>
-              <Footer />
-              <WhatsAppButton />
+              <SiteOnly>
+                <Footer />
+                <WhatsAppButton />
+              </SiteOnly>
               <SignInNudge />
             </CallbackProvider>
           </AuthProvider>

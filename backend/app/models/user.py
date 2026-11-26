@@ -10,7 +10,7 @@ class User(Document):
     email: Annotated[EmailStr, Indexed(unique=True)]  # always stored lower-case
     phone: str
     password_hash: str
-    role: Literal["user", "admin"] = "user"
+    role: Literal["user", "staff", "admin"] = "user"  # staff = employee dashboard
     is_verified: bool = False
     # Bumped on password reset/change: every token issued before is rejected.
     token_version: int = 0

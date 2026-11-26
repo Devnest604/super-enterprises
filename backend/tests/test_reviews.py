@@ -64,7 +64,7 @@ async def test_approval_publishes_and_sets_the_rating(client):
 
     await make_admin(client)
     [pending] = (await client.get("/api/v1/admin/reviews", params={"status": "pending"})).json()["items"]
-    assert (await client.get("/api/v1/admin/stats")).json()["reviews_pending"] == 1
+    assert (await client.get("/api/v1/admin/overview")).json()["reviews_pending"] == 1
     # Must be approved before it can be featured.
     assert (await client.patch(f"/api/v1/admin/reviews/{pending['id']}", json={"featured": True})).status_code == 409
 

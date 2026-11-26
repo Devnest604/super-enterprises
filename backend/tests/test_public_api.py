@@ -35,7 +35,7 @@ async def test_package_detail_and_404(client):
 async def test_callback_lead(client):
     r = await client.post("/api/v1/leads/callback", json={"name": "Asha", "phone": "+91 98450 00000"})
     assert r.status_code == 201
-    assert r.json()["status"] == "new"
+    assert r.json()["status"] == "pending"
 
 
 async def test_callback_rejects_bad_phone_and_honeypot(client):

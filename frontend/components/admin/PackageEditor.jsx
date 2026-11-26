@@ -74,22 +74,39 @@ function toForm(pkg) {
   return v;
 }
 
-const lines = (t) => (t ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+const lines = (t) =>
+  (t ?? "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
 const num = (x) => (x === "" || x === null || x === undefined || Number.isNaN(Number(x)) ? null : Number(x));
 
 function toApi(v) {
   const body = {};
   for (const k of Object.keys(EMPTY)) body[k] = v[k];
-  for (const k of LINE_LISTS) body[k] = v[k].split("\n").map((s) => s.trim()).filter(Boolean);
-  for (const k of COMMA_LISTS) body[k] = v[k].split(",").map((s) => s.trim()).filter(Boolean);
+  for (const k of LINE_LISTS)
+    body[k] = v[k]
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  for (const k of COMMA_LISTS)
+    body[k] = v[k]
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
   body.duration_days = num(v.duration_days);
   body.duration_nights = num(v.duration_nights);
   body.price = num(v.price);
   body.original_price = num(v.original_price);
   body.max_group_size = num(v.max_group_size);
   body.min_travellers = num(v.min_travellers);
-  body.itinerary = v.itinerary.map((d, i) => ({ ...d, day: i + 1, meals: d.meals || [], activities: lines(d.activities) }));
+  body.itinerary = v.itinerary.map((d, i) => ({
+    ...d,
+    day: i + 1,
+    meals: d.meals || [],
+    activities: lines(d.activities),
+  }));
   body.faqs = v.faqs.filter((f) => f.question.trim() || f.answer.trim());
   body.stays = v.stays.filter((x) => x.city.trim()).map((x) => ({ city: x.city.trim(), nights: num(x.nights) ?? 0 }));
   body.services = v.services || [];
@@ -151,16 +168,26 @@ export default function PackageEditor({ pkg }) {
   };
 
   const req = (label) => ({ required: `${label} is required` });
-  const imageList = (images ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const imageList = (images ?? "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
   return (
     <form onSubmit={handleSubmit(submit)} noValidate className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link href="/admin/packages" className="flex items-center gap-2 text-sm font-semibold text-ink-muted hover:text-terracotta">
+        <Link
+          href="/admin/packages"
+          className="flex items-center gap-2 text-sm font-semibold text-ink-muted hover:text-terracotta"
+        >
           <ArrowLeft size={16} /> All packages
         </Link>
         {!isNew && pkg.status === "active" && (
-          <Link href={`/packages/${pkg.slug}`} target="_blank" className="text-sm font-semibold text-terracotta hover:underline">
+          <Link
+            href={`/packages/${pkg.slug}`}
+            target="_blank"
+            className="text-sm font-semibold text-terracotta hover:underline"
+          >
             Open the live page
           </Link>
         )}
@@ -211,10 +238,22 @@ export default function PackageEditor({ pkg }) {
             <input type="number" min={0} className={`${inputClass} lining-nums`} {...register("price", req("Price"))} />
           </Field>
           <Field label="Struck-through price">
-            <input type="number" min={0} className={`${inputClass} lining-nums`} placeholder="optional" {...register("original_price")} />
+            <input
+              type="number"
+              min={0}
+              className={`${inputClass} lining-nums`}
+              placeholder="optional"
+              {...register("original_price")}
+            />
           </Field>
           <Field label="Max travellers">
-            <input type="number" min={1} className={inputClass} placeholder="no limit" {...register("max_group_size")} />
+            <input
+              type="number"
+              min={1}
+              className={inputClass}
+              placeholder="no limit"
+              {...register("max_group_size")}
+            />
           </Field>
           <Field label="Min travellers">
             <input type="number" min={1} className={inputClass} placeholder="any" {...register("min_travellers")} />
@@ -240,12 +279,29 @@ export default function PackageEditor({ pkg }) {
         <ol className="space-y-3">
           {stays.fields.map((f, i) => (
             <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-sand/40 p-3">
-              <input className={`${inputClass} !mt-0 min-w-0 flex-1`} placeholder="City" aria-label={`Route stop ${i + 1} city`} {...register(`stays.${i}.city`)} />
+              <input
+                className={`${inputClass} !mt-0 min-w-0 flex-1`}
+                placeholder="City"
+                aria-label={`Route stop ${i + 1} city`}
+                {...register(`stays.${i}.city`)}
+              />
               <label className="flex items-center gap-2 text-sm">
-                <input type="number" min={0} className={`${inputClass} !mt-0 w-20`} aria-label={`Route stop ${i + 1} nights`} {...register(`stays.${i}.nights`)} />
+                <input
+                  type="number"
+                  min={0}
+                  className={`${inputClass} !mt-0 w-20`}
+                  aria-label={`Route stop ${i + 1} nights`}
+                  {...register(`stays.${i}.nights`)}
+                />
                 nights
               </label>
-              <RowTools index={i} count={stays.fields.length} onMove={stays.move} onRemove={stays.remove} label={`stop ${i + 1}`} />
+              <RowTools
+                index={i}
+                count={stays.fields.length}
+                onMove={stays.move}
+                onRemove={stays.remove}
+                label={`stop ${i + 1}`}
+              />
             </li>
           ))}
         </ol>
@@ -279,9 +335,27 @@ export default function PackageEditor({ pkg }) {
         <ol className="space-y-3">
           {prices.fields.map((f, i) => (
             <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-sand/40 p-3">
-              <input className={`${inputClass} !mt-0 min-w-0 flex-[2]`} placeholder="e.g. Child 6–11 with extra bed" aria-label={`Price option ${i + 1} label`} {...register(`price_options.${i}.label`)} />
-              <input type="number" min={0} className={`${inputClass} !mt-0 w-36 lining-nums`} placeholder="₹" aria-label={`Price option ${i + 1} price`} {...register(`price_options.${i}.price`)} />
-              <RowTools index={i} count={prices.fields.length} onMove={prices.move} onRemove={prices.remove} label={`option ${i + 1}`} />
+              <input
+                className={`${inputClass} !mt-0 min-w-0 flex-[2]`}
+                placeholder="e.g. Child 6–11 with extra bed"
+                aria-label={`Price option ${i + 1} label`}
+                {...register(`price_options.${i}.label`)}
+              />
+              <input
+                type="number"
+                min={0}
+                className={`${inputClass} !mt-0 w-36 lining-nums`}
+                placeholder="₹"
+                aria-label={`Price option ${i + 1} price`}
+                {...register(`price_options.${i}.price`)}
+              />
+              <RowTools
+                index={i}
+                count={prices.fields.length}
+                onMove={prices.move}
+                onRemove={prices.remove}
+                label={`option ${i + 1}`}
+              />
             </li>
           ))}
         </ol>
@@ -289,8 +363,15 @@ export default function PackageEditor({ pkg }) {
 
       <Panel title="Photos">
         <Field label="Image links, one per line. The first is the cover.">
-          <textarea rows={4} className={`${inputClass} font-mono text-sm`} placeholder="https://images.unsplash.com/photo-…" {...register("images")} />
-          <span className="mt-1 block text-xs font-normal text-ink-muted">Links must start with https:// and come from {IMAGE_HOSTS.join(" or ")}.</span>
+          <textarea
+            rows={4}
+            className={`${inputClass} font-mono text-sm`}
+            placeholder="https://images.unsplash.com/photo-…"
+            {...register("images")}
+          />
+          <span className="mt-1 block text-xs font-normal text-ink-muted">
+            Links must start with https:// and come from {IMAGE_HOSTS.join(" or ")}.
+          </span>
         </Field>
         {imageList.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-3">
@@ -298,7 +379,11 @@ export default function PackageEditor({ pkg }) {
               <div key={`${src}-${i}`} className="relative h-20 w-28 overflow-hidden rounded-xl bg-sand">
                 {/* eslint-disable-next-line @next/next/no-img-element -- preview of any pasted link */}
                 <img src={src} alt="" className="h-full w-full object-cover" />
-                {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-espresso/80 px-2 py-0.5 text-[10px] font-semibold text-cream">Cover</span>}
+                {i === 0 && (
+                  <span className="absolute left-1.5 top-1.5 rounded-full bg-espresso/80 px-2 py-0.5 text-[10px] font-semibold text-cream">
+                    Cover
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -326,7 +411,22 @@ export default function PackageEditor({ pkg }) {
       <Panel
         title="Itinerary"
         action={
-          <Button type="button" size="sm" variant="outline" onClick={() => days.append({ day: days.fields.length + 1, title: "", description: "", city: "", stay: "", activities: "", meals: [] })}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              days.append({
+                day: days.fields.length + 1,
+                title: "",
+                description: "",
+                city: "",
+                stay: "",
+                activities: "",
+                meals: [],
+              })
+            }
+          >
             <Plus size={14} /> Add day
           </Button>
         }
@@ -337,21 +437,62 @@ export default function PackageEditor({ pkg }) {
             <li key={f.id} className="rounded-2xl bg-sand/40 p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Day {i + 1}</p>
-                <RowTools index={i} count={days.fields.length} onMove={days.move} onRemove={days.remove} label={`day ${i + 1}`} />
+                <RowTools
+                  index={i}
+                  count={days.fields.length}
+                  onMove={days.move}
+                  onRemove={days.remove}
+                  label={`day ${i + 1}`}
+                />
               </div>
-              <input className={inputClass} placeholder="Title, e.g. Arrive in Kochi" aria-label={`Day ${i + 1} title`} {...register(`itinerary.${i}.title`, { required: "Give each day a title" })} />
-              {errors.itinerary?.[i]?.title && <span className="mt-1 block text-xs text-terracotta">{errors.itinerary[i].title.message}</span>}
+              <input
+                className={inputClass}
+                placeholder="Title, e.g. Arrive in Kochi"
+                aria-label={`Day ${i + 1} title`}
+                {...register(`itinerary.${i}.title`, { required: "Give each day a title" })}
+              />
+              {errors.itinerary?.[i]?.title && (
+                <span className="mt-1 block text-xs text-terracotta">{errors.itinerary[i].title.message}</span>
+              )}
               <div className="grid gap-3 sm:grid-cols-2">
-                <input className={inputClass} placeholder="City or area, e.g. Bangkok" aria-label={`Day ${i + 1} city`} {...register(`itinerary.${i}.city`)} />
-                <input className={inputClass} placeholder="Overnight stay, e.g. Hotel in Bangkok" aria-label={`Day ${i + 1} overnight stay`} {...register(`itinerary.${i}.stay`)} />
+                <input
+                  className={inputClass}
+                  placeholder="City or area, e.g. Bangkok"
+                  aria-label={`Day ${i + 1} city`}
+                  {...register(`itinerary.${i}.city`)}
+                />
+                <input
+                  className={inputClass}
+                  placeholder="Overnight stay, e.g. Hotel in Bangkok"
+                  aria-label={`Day ${i + 1} overnight stay`}
+                  {...register(`itinerary.${i}.stay`)}
+                />
               </div>
-              <textarea rows={3} className={inputClass} placeholder="The day's plan, one activity per line" aria-label={`Day ${i + 1} activities`} {...register(`itinerary.${i}.activities`)} />
-              <textarea rows={2} className={inputClass} placeholder="More about the day (optional)" aria-label={`Day ${i + 1} description`} {...register(`itinerary.${i}.description`)} />
+              <textarea
+                rows={3}
+                className={inputClass}
+                placeholder="The day's plan, one activity per line"
+                aria-label={`Day ${i + 1} activities`}
+                {...register(`itinerary.${i}.activities`)}
+              />
+              <textarea
+                rows={2}
+                className={inputClass}
+                placeholder="More about the day (optional)"
+                aria-label={`Day ${i + 1} description`}
+                {...register(`itinerary.${i}.description`)}
+              />
               <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
                 <span className="text-ink-muted">Meals included:</span>
                 {MEALS.map((m) => (
                   <label key={m} className="flex items-center gap-2 capitalize">
-                    <input type="checkbox" value={m} className="h-4 w-4 accent-terracotta" {...register(`itinerary.${i}.meals`)} /> {m}
+                    <input
+                      type="checkbox"
+                      value={m}
+                      className="h-4 w-4 accent-terracotta"
+                      {...register(`itinerary.${i}.meals`)}
+                    />{" "}
+                    {m}
                   </label>
                 ))}
               </div>
@@ -363,23 +504,46 @@ export default function PackageEditor({ pkg }) {
       <Panel
         title="Hotels"
         action={
-          <Button type="button" size="sm" variant="outline" onClick={() => hotels.append({ city: "", name: "", stars: "", nights: "", room: "" })}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => hotels.append({ city: "", name: "", stars: "", nights: "", room: "" })}
+          >
             <Plus size={14} /> Add hotel
           </Button>
         }
       >
-        <p className="-mt-2 mb-4 text-sm text-ink-muted">Name the hotel, or describe the category, e.g. &ldquo;4★ beach resort or similar&rdquo;.</p>
+        <p className="-mt-2 mb-4 text-sm text-ink-muted">
+          Name the hotel, or describe the category, e.g. &ldquo;4★ beach resort or similar&rdquo;.
+        </p>
         {hotels.fields.length === 0 && <p className="text-sm text-ink-muted">No hotels yet.</p>}
         <ol className="space-y-3">
           {hotels.fields.map((f, i) => (
             <li key={f.id} className="rounded-2xl bg-sand/40 p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Hotel {i + 1}</p>
-                <RowTools index={i} count={hotels.fields.length} onMove={hotels.move} onRemove={hotels.remove} label={`hotel ${i + 1}`} />
+                <RowTools
+                  index={i}
+                  count={hotels.fields.length}
+                  onMove={hotels.move}
+                  onRemove={hotels.remove}
+                  label={`hotel ${i + 1}`}
+                />
               </div>
               <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
-                <input className={inputClass} placeholder="City" aria-label={`Hotel ${i + 1} city`} {...register(`hotels.${i}.city`)} />
-                <input className={inputClass} placeholder="Hotel name or category" aria-label={`Hotel ${i + 1} name`} {...register(`hotels.${i}.name`)} />
+                <input
+                  className={inputClass}
+                  placeholder="City"
+                  aria-label={`Hotel ${i + 1} city`}
+                  {...register(`hotels.${i}.city`)}
+                />
+                <input
+                  className={inputClass}
+                  placeholder="Hotel name or category"
+                  aria-label={`Hotel ${i + 1} name`}
+                  {...register(`hotels.${i}.name`)}
+                />
               </div>
               <div className="grid gap-3 sm:grid-cols-[8rem_8rem_1fr]">
                 <select className={inputClass} aria-label={`Hotel ${i + 1} stars`} {...register(`hotels.${i}.stars`)}>
@@ -390,8 +554,20 @@ export default function PackageEditor({ pkg }) {
                     </option>
                   ))}
                 </select>
-                <input type="number" min={0} className={inputClass} placeholder="Nights" aria-label={`Hotel ${i + 1} nights`} {...register(`hotels.${i}.nights`)} />
-                <input className={inputClass} placeholder="Room type (optional)" aria-label={`Hotel ${i + 1} room type`} {...register(`hotels.${i}.room`)} />
+                <input
+                  type="number"
+                  min={0}
+                  className={inputClass}
+                  placeholder="Nights"
+                  aria-label={`Hotel ${i + 1} nights`}
+                  {...register(`hotels.${i}.nights`)}
+                />
+                <input
+                  className={inputClass}
+                  placeholder="Room type (optional)"
+                  aria-label={`Hotel ${i + 1} room type`}
+                  {...register(`hotels.${i}.room`)}
+                />
               </div>
             </li>
           ))}
@@ -417,8 +593,22 @@ export default function PackageEditor({ pkg }) {
       </Panel>
 
       <Panel title="Policies">
-        <PolicyRows title="Cancellation charges" rows={cancellation} name="cancellation_policy" register={register} whenHint="e.g. 15 to 29 days before departure" chargeHint="e.g. 30% of the package cost" />
-        <PolicyRows title="Payment schedule" rows={payment} name="payment_policy" register={register} whenHint="e.g. To confirm the booking" chargeHint="e.g. 25% advance" />
+        <PolicyRows
+          title="Cancellation charges"
+          rows={cancellation}
+          name="cancellation_policy"
+          register={register}
+          whenHint="e.g. 15 to 29 days before departure"
+          chargeHint="e.g. 30% of the package cost"
+        />
+        <PolicyRows
+          title="Payment schedule"
+          rows={payment}
+          name="payment_policy"
+          register={register}
+          whenHint="e.g. To confirm the booking"
+          chargeHint="e.g. 25% advance"
+        />
         <Field label="Terms and conditions (one per line)" className="mt-6">
           <textarea rows={6} className={inputClass} {...register("terms")} />
         </Field>
@@ -438,10 +628,27 @@ export default function PackageEditor({ pkg }) {
             <li key={f.id} className="rounded-2xl bg-sand/40 p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Question {i + 1}</p>
-                <RowTools index={i} count={faqs.fields.length} onMove={faqs.move} onRemove={faqs.remove} label={`question ${i + 1}`} />
+                <RowTools
+                  index={i}
+                  count={faqs.fields.length}
+                  onMove={faqs.move}
+                  onRemove={faqs.remove}
+                  label={`question ${i + 1}`}
+                />
               </div>
-              <input className={inputClass} placeholder="Question" aria-label={`Question ${i + 1}`} {...register(`faqs.${i}.question`)} />
-              <textarea rows={2} className={inputClass} placeholder="Answer" aria-label={`Answer ${i + 1}`} {...register(`faqs.${i}.answer`)} />
+              <input
+                className={inputClass}
+                placeholder="Question"
+                aria-label={`Question ${i + 1}`}
+                {...register(`faqs.${i}.question`)}
+              />
+              <textarea
+                rows={2}
+                className={inputClass}
+                placeholder="Answer"
+                aria-label={`Answer ${i + 1}`}
+                {...register(`faqs.${i}.answer`)}
+              />
             </li>
           ))}
         </ol>
@@ -458,12 +665,16 @@ export default function PackageEditor({ pkg }) {
             </select>
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="h-4 w-4 accent-terracotta" {...register("featured")} /> Featured on the home page
+            <input type="checkbox" className="h-4 w-4 accent-terracotta" {...register("featured")} /> Featured on the
+            home page
           </label>
         </div>
         <div className="flex items-center gap-4">
           {message && (
-            <p className={`max-w-sm rounded-xl px-3 py-1.5 text-sm ${message.ok ? "text-sand" : "bg-terracotta text-cream"}`} role="status">
+            <p
+              className={`max-w-sm rounded-xl px-3 py-1.5 text-sm ${message.ok ? "text-sand" : "bg-terracotta text-cream"}`}
+              role="status"
+            >
               {message.text}
             </p>
           )}
@@ -489,9 +700,25 @@ function PolicyRows({ title, rows, name, register, whenHint, chargeHint }) {
       <ol className="space-y-3">
         {rows.fields.map((f, i) => (
           <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-sand/40 p-3">
-            <input className={`${inputClass} !mt-0 min-w-0 flex-1`} placeholder={whenHint} aria-label={`${title} row ${i + 1}: when`} {...register(`${name}.${i}.when`)} />
-            <input className={`${inputClass} !mt-0 min-w-0 flex-1`} placeholder={chargeHint} aria-label={`${title} row ${i + 1}: amount`} {...register(`${name}.${i}.charge`)} />
-            <RowTools index={i} count={rows.fields.length} onMove={rows.move} onRemove={rows.remove} label={`row ${i + 1}`} />
+            <input
+              className={`${inputClass} !mt-0 min-w-0 flex-1`}
+              placeholder={whenHint}
+              aria-label={`${title} row ${i + 1}: when`}
+              {...register(`${name}.${i}.when`)}
+            />
+            <input
+              className={`${inputClass} !mt-0 min-w-0 flex-1`}
+              placeholder={chargeHint}
+              aria-label={`${title} row ${i + 1}: amount`}
+              {...register(`${name}.${i}.charge`)}
+            />
+            <RowTools
+              index={i}
+              count={rows.fields.length}
+              onMove={rows.move}
+              onRemove={rows.remove}
+              label={`row ${i + 1}`}
+            />
           </li>
         ))}
       </ol>
@@ -503,13 +730,30 @@ function RowTools({ index, count, onMove, onRemove, label }) {
   const btn = "rounded-full p-1.5 text-ink-muted transition hover:bg-cream hover:text-espresso disabled:opacity-30";
   return (
     <div className="flex gap-1">
-      <button type="button" className={btn} disabled={index === 0} onClick={() => onMove(index, index - 1)} aria-label={`Move ${label} up`}>
+      <button
+        type="button"
+        className={btn}
+        disabled={index === 0}
+        onClick={() => onMove(index, index - 1)}
+        aria-label={`Move ${label} up`}
+      >
         <ArrowUp size={15} />
       </button>
-      <button type="button" className={btn} disabled={index === count - 1} onClick={() => onMove(index, index + 1)} aria-label={`Move ${label} down`}>
+      <button
+        type="button"
+        className={btn}
+        disabled={index === count - 1}
+        onClick={() => onMove(index, index + 1)}
+        aria-label={`Move ${label} down`}
+      >
         <ArrowDown size={15} />
       </button>
-      <button type="button" className={`${btn} hover:text-terracotta`} onClick={() => onRemove(index)} aria-label={`Remove ${label}`}>
+      <button
+        type="button"
+        className={`${btn} hover:text-terracotta`}
+        onClick={() => onRemove(index)}
+        aria-label={`Remove ${label}`}
+      >
         <Trash2 size={15} />
       </button>
     </div>

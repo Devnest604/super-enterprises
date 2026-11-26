@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 from beanie import Document, Indexed, PydanticObjectId
 from pydantic import BaseModel, EmailStr, Field
 
+from app.models.followup import FollowUp
+
 BookingStatus = Literal["pending", "confirmed", "cancelled", "declined"]
 # A request still holds the traveller's dates while it is in one of these states.
 ACTIVE_STATUSES = ("pending", "confirmed")
@@ -41,8 +43,10 @@ class Booking(Document):
     estimated_total: int  # package price × adults; children are quoted by the agency
     status: Annotated[BookingStatus, Indexed()] = "pending"
     admin_note: str | None = None
+    follow: FollowUp = Field(default_factory=FollowUp)  # the team's follow-up with the customer
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     class Settings:
         name = "bookings"
+        indexes = ["follow.status", "follow.assigned_id", "follow.due_at"]

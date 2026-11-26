@@ -353,3 +353,68 @@ html.lenis body {
 }
 .logo-hand-a { animation: hand-a-in 1.1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .logo-hand-b { animation: hand-b-in 1.1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---- Dashboard (/admin) ----------------------------------------------------
+   Plain white and blue, readable, almost no motion. AdminShell puts .dash on
+   <body> (so dialogs get it too). Inside it the site tokens are remapped, so
+   pages written with the site's classes (bg-cream, text-terracotta…) turn
+   white and blue without changes; new dashboard code uses slate/blue. */
+.dash {
+  --color-cream: #ffffff;
+  --color-sand: #eef2f7;
+  --color-terracotta: #1d4ed8;
+  --color-terracotta-deep: #1e40af;
+  --color-olive: #15803d;
+  --color-espresso: #0f172a;
+  --color-brass: #64748b;
+  --color-brass-deep: #475569;
+  --color-ink-muted: #475569;
+  background-color: #f5f7fb;
+  color: #0f172a;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.dash h1,
+.dash h2,
+.dash h3,
+.dash h4 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.dash .font-serif {
+  font-family: var(--font-sans);
+}
+.dash .btn {
+  border-radius: 0.5rem;
+  box-shadow: none;
+  transform: none !important;
+  letter-spacing: 0;
+}
+.dash .btn::before,
+.dash .btn::after {
+  display: none;
+}
+.dash .btn-primary:hover {
+  background-color: #1e40af;
+}
+.dash .btn-outline {
+  border-color: #cbd5e1;
+  color: #0f172a;
+  background: #fff;
+}
+.dash .btn-outline:hover {
+  border-color: #1d4ed8;
+  color: #1d4ed8;
+  background: #fff;
+}
+.dash .rounded-\[2rem\],
+.dash .rounded-\[1\.5rem\],
+.dash .rounded-3xl {
+  border-radius: 0.75rem;
+}
+.dash .eyebrow {
+  color: #475569;
+  letter-spacing: 0.08em;
+}
