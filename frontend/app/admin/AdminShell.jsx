@@ -83,7 +83,7 @@ export default function AdminShell({ children }) {
         >
           {groups.map((g) => (
             <div key={g.label} className="flex gap-1 lg:block">
-              <p className="hidden px-3 pb-1.5 text-[0.7rem] font-semibold uppercase tracking-wider text-slate-500 lg:block">
+              <p className="hidden px-3 pb-1.5 text-xs font-medium text-slate-500 lg:block">
                 {g.label}
               </p>
               {g.items.map((i) => {

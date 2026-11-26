@@ -35,12 +35,16 @@ export function useAdminData(path, params = {}) {
   return { data: state.data, error: state.error, stale: state.url !== url, reload: load, setData };
 }
 
+// The dashboard's card surface: white on the white page, set apart by a hairline and a soft shadow.
+export const CARD = "rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.06)] sm:p-6";
+
+/** The dashboard's basic container. */
 export function Panel({ title, action, children, className = "" }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ${className}`}>
+    <section className={`${CARD} ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
+          {title && <h2 className="text-lg font-medium text-slate-900">{title}</h2>}
           {action}
         </div>
       )}
@@ -49,9 +53,10 @@ export function Panel({ title, action, children, className = "" }) {
   );
 }
 
+/** A small status pill. */
 export function Badge({ className = "", children }) {
   return (
-    <span className={`inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold ${className}`}>
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>
       {children}
     </span>
   );
@@ -80,29 +85,62 @@ export function FilterPills({ label, value, onChange, options }) {
   );
 }
 
-/** A number with a label, for the overview. */
-export function StatCard({ label, value, hint, tone = "slate", href }) {
-  const tones = {
-    slate: "text-slate-900",
-    blue: "text-blue-700",
-    amber: "text-amber-600",
-    green: "text-green-700",
-    red: "text-red-600",
-  };
+// Colour themes for stat cards: a soft tinted card with a matching icon chip.
+const TONES = {
+  blue: ["bg-blue-50 ring-blue-100", "bg-blue-600"],
+  green: ["bg-emerald-50 ring-emerald-100", "bg-emerald-600"],
+  violet: ["bg-violet-50 ring-violet-100", "bg-violet-600"],
+  amber: ["bg-amber-50 ring-amber-100", "bg-amber-500"],
+  rose: ["bg-rose-50 ring-rose-100", "bg-rose-600"],
+  slate: ["bg-slate-50 ring-slate-200", "bg-slate-600"],
+};
+
+/**
+ * A headline number on a tinted card: label and icon, the figure, and one line
+ * of context (often the change vs the previous period).
+ */
+export function StatCard({ label, value, hint, href, icon: Icon, tone = "slate" }) {
   const body = (
     <>
-      <p className="text-sm text-slate-600">{label}</p>
-      <p className={`mt-1 text-3xl font-semibold tabular-nums ${tones[tone]}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-slate-700">{label}</p>
+        {Icon && (
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${TONES[tone][1]}`}>
+            <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+        )}
+      </div>
+      <p className="mt-3 text-[2rem] font-semibold leading-none tabular-nums text-slate-900">{value}</p>
+      {hint && <div className="mt-3 text-sm">{hint}</div>}
     </>
   );
-  const cls = "block rounded-xl border border-slate-200 bg-white p-5";
+  const cls = `block rounded-2xl p-5 ring-1 ${TONES[tone][0]}`;
   return href ? (
-    <Link href={href} className={`${cls} hover:border-blue-300`}>
+    <Link href={href} className={`${cls} transition-[filter] hover:brightness-[0.98]`}>
       {body}
     </Link>
   ) : (
     <div className={cls}>{body}</div>
+  );
+}
+
+/** Tabs that split a long page into a few short views; `tabs` is [[value, label], …]. */
+export function Tabs({ label, value, onChange, tabs }) {
+  return (
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-slate-200">
+      {tabs.map(([v, text]) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={value === v}
+          onClick={() => onChange(v)}
+          className={`-mb-px shrink-0 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${value === v ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500 hover:text-slate-900"}`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
   );
 }
 
