@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     refresh_ttl_days: int = 30
     cookie_secure: bool = False
     site_url: str = "http://localhost:3000"
+    # The interactive API pages (/docs, /redoc, /openapi.json). Turn off in production.
+    api_docs: bool = True
 
     # Email — with no SMTP host, emails are logged instead of sent.
     smtp_host: str = ""

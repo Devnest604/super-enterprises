@@ -91,7 +91,8 @@ export default function AboutPage() {
       <section className="container-luxe grid items-center gap-16 py-20 sm:py-28 lg:grid-cols-2">
         <Reveal className="relative mx-auto w-full max-w-md lg:max-w-none">
           <ArchReveal className="arch relative aspect-[4/5]">
-            <OfficePhoto />
+            {/* Near the top on tall screens, where it is the largest image. */}
+            <OfficePhoto eager />
           </ArchReveal>
           <div className="absolute -bottom-6 -right-2 rounded-3xl bg-terracotta px-7 py-6 text-cream shadow-xl sm:-right-8">
             <p className="font-serif text-5xl leading-none">1991</p>
