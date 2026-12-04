@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Suspense } from "react";
 
@@ -75,6 +76,7 @@ export default function RootLayout({ children }) {
             </CallbackProvider>
           </AuthProvider>
         </MotionProvider>
+        <Analytics />
       </body>
     </html>
   );
